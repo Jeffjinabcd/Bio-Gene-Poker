@@ -1,0 +1,49 @@
+# Off by Default
+
+A card game about eukaryotic gene expression for 2–4 players, played with a standard 52-card deck plus 2 jokers. Each player is one gene in the same liver cell. You build your gene's chromatin, promoter and enhancer, and then you wait: a fully built gene still turns on only when a card of its own suit is flipped as the signal. About 56% of flips are Quiet, and a given gene's signal comes about 1 time in 9. That is how the game shows that most genes are off most of the time.
+
+## Play it
+
+Open `index.html` in any browser. It is one self-contained file with no build step. The only outside resource is Google Fonts, which falls back to system fonts offline.
+
+The screen is a card table seen from above. Each player has one side of the screen for their gene board and their hand, and the centre holds the draw pile, the discard pile, the last signal, the controls for the current turn, the expression timeline and the log. The layout follows the screen's shape: on a wide screen the left and right seats run the full height, and on a tall screen the top and bottom seats run the full width.
+
+There are two views, chosen on the setup screen or with the **View** button in the centre:
+
+| View | How the device sits | What happens |
+|---|---|---|
+| **Flat table** | The laptop or tablet lies flat and players sit around it | Seats are fixed. Each side is turned to face the player sitting there, and the centre turns to face whoever's turn it is. Turns go counter-clockwise. |
+| **Upright** | The screen stands up, or one device is passed around | Nothing is turned. The current player is always at the bottom, and a "pass the device" screen hides hands between turns. |
+
+Hands stay face down until the current player taps their own hand.
+
+## Rules in short
+
+- **Goal:** be the first gene to make 3 mRNA.
+- **A gene is ready** when it has a Q (opens chromatin, must go first), a 10 and an A (the basal pair at the promoter), and one Activator A (2–5) plus one Activator B (6–8) of its own suit, and it is not methylated. A K (Mediator) is optional and makes the gene produce 2 mRNA instead of 1.
+- **Your turn:** draw 1 card (pile or discard), play up to 2 cards, discard down to 5, then flip a signal card.
+- **Signal flip:** 2–8 or a joker is Quiet. 9, 10, J, Q, K or A is a signal for that suit. Every ready gene of that suit is transcribed, then its two activators fall off.
+- **Attacks:** J is HDAC (closes a gene's chromatin) or a repressor (knocks off an activator). A joker methylates a gene; removing it costs 2 cards and both plays. A 9 is an insulator that blocks the next attack on your gene.
+
+Full rules are in [docs/rules.md](docs/rules.md). Where the analogy holds and where it breaks is in [docs/analogy.md](docs/analogy.md).
+
+## Code
+
+Everything is in `index.html`, inside one `<script>` block.
+
+| Part | What it does |
+|---|---|
+| `SUITS`, `SYM`, `GENE`, `SIG` | Suit-to-gene and suit-to-signal labels |
+| `role(card)` | Maps a card to its regulatory role, name and help text. This is the core rules table. |
+| `ICON`, `cardHTML()`, `backHTML()` | Card faces and backs |
+| `G` | Game state: deck, discard, players, turn, phase, plays, moments, log |
+| `POS`, `ANG`, `seatOf()`, `facing()` | Which side of the table each player sits on, and which way things are turned |
+| `render()`, `seatHTML()`, `centerHTML()`, `turnUI()` | Redraw the table from state |
+| `cardActions()`, `doAct()`, `attack()` | Check and carry out plays |
+| `signal()`, `showFlip()`, `endScreen()` | Signal flip, transcription, timeline and the win check |
+
+## Known limits
+
+- No save or resume. Refreshing the page ends the game.
+- No computer opponents.
+- In Flat table view everyone can see the screen, so players need to look away while a hand is face up.

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Off by Default</title>
+<meta name="description" content="A card game for 2 to 4 players about eukaryotic gene expression. Each player is a gene in the same liver cell and sits on one side of the table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* LAYOUT: a card table seen from above. One player per side of the screen,
+   piles, signal, timeline and log in the centre.
+   Two view modes:
+     flat    - the laptop lies flat; every side is turned to face its player
+     upright - everything reads horizontally; the current player is at the bottom */
+:root{color-scheme:dark;--bg:#150f20;--panel:#241b33;--line:#4a3d61;--ink:#f1ebf9;--mute:#b3a6c6;
+  --d:#e07a2f;--h:#d6336c;--c:#1f9e8c;--s:#5b5bd6;            /* suit colours on cards and chips */
+  --dt:#f5a05c;--ht:#f57aa6;--ct:#4fd0bb;--st:#a3a3ff;        /* the same suits as text on the dark table */
+  --on:#37d68c;--card:#fffdf8;--gold:#f2c94c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at center,#3b2a57 0%,#241837 55%,#150f20 100%) fixed;color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;margin:0;line-height:1.1}
+button{font:600 13px Inter,system-ui,sans-serif;min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--gold);color:#221a05;border-color:var(--gold)}
+button:not(:disabled):hover{filter:brightness(1.12)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- table ---------- */
+.table{position:fixed;inset:0;display:grid;gap:6px;padding:6px;font-size:clamp(13px,1.85vmin,20px);
+  --T:clamp(158px,27vmin,280px);--top:var(--T);--bot:var(--T);--L:var(--T);--R:var(--T);
+  grid-template-columns:var(--L) minmax(0,1fr) var(--R);
+  grid-template-rows:var(--top) minmax(0,1fr) var(--bot);
+  grid-template-areas:"left top right" "left center right" "left bottom right"}
+@media (orientation:portrait){.table{grid-template-areas:"top top top" "left center right" "bottom bottom bottom"}}
+.table.upright{--top:calc(var(--T)*.85);--bot:calc(var(--T)*1.15);--L:clamp(150px,17vw,230px);--R:var(--L)}
+.table.noL{--L:0px}.table.noR{--R:0px}
+#seat-top{grid-area:top}#seat-bottom{grid-area:bottom}#seat-left{grid-area:left}#seat-right{grid-area:right}#center{grid-area:center}
+
+/* a box whose content can be turned to face any side */
+.seat,.center{position:relative;container-type:size;overflow:hidden;border-radius:16px;border:1px solid #ffffff1f}
+.seat{background:#ffffff0d;transition:background .2s,box-shadow .2s}
+.in{position:absolute;left:50%;top:50%;width:100cqw;height:100cqh;transform:translate(-50%,-50%) rotate(var(--a,0deg))}
+.r90>.in,.r270>.in{width:100cqh;height:100cqw}
+.r90{--a:90deg}.r180{--a:180deg}.r270{--a:-90deg}
+.seat>.in{container:seat/size}
+.center>.in{container:ctr/size}
+.center{background:var(--panel);border-color:var(--line);box-shadow:0 6px 24px #0006}
+.seat.me{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 14%,#ffffff0d);box-shadow:inset 0 0 0 2px var(--gc),0 0 22px color-mix(in srgb,var(--gc) 45%,transparent)}
+.seat.target{cursor:pointer;border-color:var(--gold);box-shadow:inset 0 0 0 4px var(--gold);animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{to{background:color-mix(in srgb,var(--gold) 18%,transparent)}}
+
+/* ---------- seat content: a strip along one side ---------- */
+.sc{height:100%;display:grid;gap:6px 12px;padding:6px 10px;
+  --hh:1.7em;--ch:calc(100cqh - var(--hh) - 30px);--sh:calc((var(--ch) - 4px)/2);--sw:calc(var(--sh)*.76);
+  grid-template-columns:auto minmax(0,1fr);grid-template-rows:var(--hh) minmax(0,1fr);
+  grid-template-areas:"head head" "gene hand"}
+.shead{grid-area:head;display:flex;gap:10px;align-items:baseline;font-size:.95em;white-space:nowrap;overflow:hidden}
+.shead .gn{font-family:Rubik,system-ui,sans-serif;font-weight:700;font-size:1.15em;color:var(--gc)}
+.shead .pn{color:var(--mute)}
+.shead .mrna{font-family:Rubik,system-ui,sans-serif;font-weight:700}
+.shead .flag{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.shead .phase{margin-left:auto;color:var(--gc);font-weight:600}
+.gene{grid-area:gene;position:relative;display:grid;grid-template-columns:repeat(3,var(--sw));grid-auto-rows:var(--sh);gap:4px;align-content:center;justify-content:center}
+.slot{border:1.5px dashed #ffffff55;border-radius:6px;font-size:max(8px,calc(var(--sh)*.15));line-height:1.1;color:#d9cfe8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.slot b{font-family:Rubik,system-ui,sans-serif;font-size:1.9em;line-height:1}
+.slot.full{border:1px solid #b9b2a4;background:var(--card);color:#333;font-weight:600;box-shadow:0 1px 2px #0004}
+.slot.full b{color:#222}.slot.full.red b{color:#c0392b}
+.gene.closed .slot:not(.chrom){opacity:.4}
+.meth{position:absolute;inset:-2px;border-radius:8px;background:repeating-linear-gradient(45deg,#8886 0 6px,transparent 6px 12px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.meth span{background:#333;color:#fff;padding:.25em .7em;border-radius:99px;font-weight:600;font-size:.85em;white-space:nowrap}
+.hand{grid-area:hand;display:flex;align-items:center;justify-content:center;height:100%}
+.cw{flex:0 1 calc(var(--ch)*.7 + 6px);height:var(--ch)}
+.cw:last-child{flex-shrink:0;flex-basis:calc(var(--ch)*.7)}
+.hand{position:relative}
+.hand.down{cursor:pointer}
+.hand .tap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:var(--gold);color:#221a05;font-weight:600;font-size:1.05em;padding:.55em 1.2em;border-radius:99px;box-shadow:0 4px 14px #0009;white-space:nowrap;border:0;min-height:0}
+/* a seat that is taller than wide (side seats in upright mode) stacks instead */
+@container seat (max-aspect-ratio:1/1){
+  .sc{--sw:calc((100cqw - 30px)/3);--sh:calc(var(--sw)/.7);--ch:calc(var(--sh)*1.15);
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head" "gene" "hand";align-content:start}
+  .shead{flex-wrap:wrap;gap:2px 8px;white-space:normal}
+  .shead .gn{flex-basis:100%}
+  .hand{align-items:flex-start;padding-top:6px}
+}
+
+/* ---------- playing cards ---------- */
+.pc{flex:none;position:relative;height:var(--ch);width:calc(var(--ch)*.7);font-size:calc(var(--ch)*.1);border-radius:.7em;background:var(--card);color:#222;border:1px solid #b9b2a4;box-shadow:0 1px 3px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2em;padding:.5em .35em 1.7em;transition:transform .12s}
+.pc[data-i]{cursor:pointer}
+.pc .ix{position:absolute;top:.35em;left:.4em;display:flex;flex-direction:column;align-items:center;line-height:1;font-family:Rubik,system-ui,sans-serif;font-weight:700;font-size:1.45em}
+.pc .ix i{font-style:normal;font-size:.9em}
+.pc .ix.br{top:auto;left:auto;bottom:.35em;right:.4em;transform:rotate(180deg)}
+.pc.red .ix{color:#c0392b}
+.pc svg{width:3.6em;height:3.6em;color:var(--pc)}
+.pc .nm{font-size:.95em;font-weight:600;text-align:center;line-height:1.12;color:#333}
+.pc.back{background:repeating-linear-gradient(45deg,#4b3276 0 .5em,#6d4ba3 .5em 1em);border:.3em solid var(--card);outline:1px solid #b9b2a4;outline-offset:-1px}
+.pc[data-i]:hover{transform:translateY(-4%)}
+.pc.sel,.pc.sel:hover{transform:translateY(-10%);box-shadow:0 0 0 3px var(--gold),0 6px 10px #0006;z-index:2}
+.pc.empty{background:none;border:1.5px dashed #ffffff44;box-shadow:none}
+.pc.hot{box-shadow:0 0 0 3px var(--gold),0 0 16px #f2c94c88;cursor:pointer}
+.pc.hot:hover{transform:translateY(-4%)}
+
+/* ---------- centre ---------- */
+.cc{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:10px 12px}
+.chead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.chead h1{font-size:1.5em}
+.cbtn{display:flex;flex-wrap:wrap;gap:6px}
+.cbtn button{min-height:2.2em;font-size:.88em;padding:.15em .7em}
+.cmain{display:grid;gap:8px 18px;grid-template-columns:auto minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"piles turn tl" "sig turn log"}
+.piles{grid-area:piles;display:flex;gap:10px;align-items:flex-start;--ch:clamp(76px,34cqh,170px)}
+.pile{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.82em;color:var(--mute)}
+.sig{grid-area:sig}.sig b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:1.35em}
+.sig span{font-size:.92em;color:var(--mute)}
+.turn{grid-area:turn;overflow:auto;scrollbar-width:thin;border-left:3px solid var(--gc);padding-left:12px}
+.turn h2{font-size:1.3em;color:var(--gc);margin-bottom:4px}
+.turn h2 small{font:600 .76em Inter,system-ui,sans-serif;color:var(--ink);margin-left:6px}
+.info{font-size:1em;color:var(--mute)}.info b{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts button{min-height:2.7em;font-size:.95em;padding:.3em .9em}
+.tlbox{grid-area:tl}
+.tl{display:grid;gap:4px}
+.tlrow{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.9em}
+.tlrow>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.cells{display:flex;gap:1px;overflow:hidden}
+.cell{flex:1 1 0;max-width:.6em;min-width:1px;height:1.1em;border-radius:2px;background:var(--line)}
+.cell.on{background:var(--on)}
+.cell.miss{background:transparent;box-shadow:inset 0 0 0 1.5px var(--on)}
+.cell.q{opacity:.55}
+.pct{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.legend{font-size:.8em;color:var(--mute);margin-top:4px;display:flex;gap:4px 12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:7px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.log{grid-area:log;font-size:.9em;color:var(--mute);overflow:auto;scrollbar-width:thin;border-top:1px solid var(--line);padding-top:4px}
+.log div{padding:1px 0}
+@container ctr (max-width:760px){
+  .cmain{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"piles sig" "turn turn" "tl tl" "log log"}
+  .piles{--ch:clamp(64px,13cqh,112px)}
+}
+@container ctr (max-width:400px){
+  .cmain{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"piles" "sig" "turn" "tl" "log"}
+  .piles{justify-content:center}
+}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-size:16px}
+.overlay.dim{background:#000b}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);max-width:620px;width:100%;transform:rotate(var(--a,0deg))}
+.box.r90,.box.r270{max-width:min(620px,calc(100dvh - 40px));max-height:calc(100vw - 40px);overflow:auto}
+.box h2{font-size:28px;margin-bottom:10px}
+.box p{color:var(--mute);margin:8px 0}
+.box button{font-size:15px;min-height:44px;padding:0 16px;border-radius:10px}
+.box .acts{gap:8px;margin-top:10px}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.prow input{font:16px Inter,system-ui,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-weight:600;font-size:14px;color:#fff;white-space:nowrap}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.modes label{display:block;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px;color:var(--mute)}
+.modes label b{display:block;color:var(--ink);font-size:15px}
+.modes input{position:absolute;opacity:0}
+.modes label:has(input:checked){border-color:var(--gold);background:#f2c94c1a}
+.modes label:has(input:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.flipcard{display:flex;justify-content:center;margin:10px 0;--ch:150px;perspective:600px}
+.flipcard .pc{animation:flip .45s ease-out}
+@keyframes flip{from{transform:rotateY(90deg) scale(.8)}}
+.seat.fired{animation:fired 1.2s ease-out}
+@keyframes fired{from{background:var(--on);box-shadow:0 0 40px var(--on)}}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);box-shadow:0 6px 20px #000a;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:30;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="table" id="table">
+  <div class="seat" id="seat-top" hidden><div class="in"></div></div>
+  <div class="seat" id="seat-left" hidden><div class="in"></div></div>
+  <div class="center" id="center"><div class="in" id="cin"></div></div>
+  <div class="seat" id="seat-right" hidden><div class="in"></div></div>
+  <div class="seat" id="seat-bottom" hidden><div class="in"></div></div>
+</div>
+<div class="overlay" id="ov"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+/* ---------- rules data ---------- */
+const SUITS=['d','h','c','s'];
+const SYM={d:'♦',h:'♥',c:'♣',s:'♠'};
+const GENE={d:'Sugar-making gene',h:'Sugar-storing gene',c:'Drug-cleanup gene',s:'Infection-response gene'};
+const SIG={d:'Glucagon (fasting)',h:'Insulin (after a meal)',c:'A drug or toxin',s:'An infection signal'};
+const RN={1:'A',11:'J',12:'Q',13:'K'};
+const rname=r=>RN[r]||String(r);
+const col=s=>`var(--${s}t)`;   // suit colour as text on the dark table
+const fill=s=>`var(--${s})`;   // suit colour as a fill behind white text
+const role=c=>{
+  if(c.j) return {k:'meth',n:'DNA methylation',sn:'Methyl',t:'Play on another gene to silence it. A methylated gene cannot be turned on or built on until its owner removes the tag (discard 2 cards).'};
+  const r=c.r;
+  if(r===12) return {k:'hat',n:'HAT: acetylation',sn:'HAT',t:'Opens chromatin. Must be placed first: nothing else can bind closed DNA.'};
+  if(r===10) return {k:'gtf',n:'General TFs (TFIID)',sn:'TFIID',t:'Binds the TATA box at the promoter. Half of the basal machinery every gene needs.'};
+  if(r===1) return {k:'pol',n:'RNA polymerase II',sn:'Pol II',t:'Makes the mRNA. The other half of the basal machinery.'};
+  if(r===13) return {k:'med',n:'Mediator',sn:'Mediator',t:'Loops the enhancer to the promoter. Optional, but a gene with Mediator makes 2 mRNA instead of 1.'};
+  if(r===11) return {k:'hdac',n:'HDAC / Repressor',sn:'HDAC',t:'Attack another gene: as HDAC it removes their acetylation (closes chromatin); as a repressor it knocks off one activator.'};
+  if(r===9) return {k:'ins',n:'Insulator',sn:'Insulator',t:'Place on your own gene. Blocks the next attack or methylation aimed at it.'};
+  if(r<=5) return {k:'actA',n:`${SYM[c.s]} Activator A`,sn:'Act. A',t:`Binds the enhancer of the ${GENE[c.s].toLowerCase()} only. Useless to other genes.`};
+  return {k:'actB',n:`${SYM[c.s]} Activator B`,sn:'Act. B',t:`Binds the enhancer of the ${GENE[c.s].toLowerCase()} only. Needed together with Activator A: one activator is not enough.`};
+};
+const ICON={
+  hat:'<circle cx="32" cy="32" r="22" fill="none" stroke="#6a4" stroke-width="4" stroke-dasharray="10 6"/><circle cx="32" cy="32" r="7" fill="#6a4"/><text x="32" y="60" font-size="10" text-anchor="middle" fill="#6a4">Ac</text>',
+  gtf:'<rect x="8" y="36" width="48" height="8" rx="4" fill="#888"/><path d="M18 36a14 14 0 0 1 28 0z" fill="#3a7bd5"/><text x="32" y="58" font-size="9" text-anchor="middle" fill="#555">TATA</text>',
+  pol:'<rect x="6" y="40" width="52" height="6" rx="3" fill="#888"/><ellipse cx="30" cy="30" rx="18" ry="14" fill="#7b4bc4"/><path d="M44 26q8-10 16-6" stroke="#e33" stroke-width="3" fill="none"/>',
+  med:'<path d="M10 48q22-40 44 0" stroke="#888" stroke-width="5" fill="none"/><rect x="24" y="12" width="16" height="16" rx="4" fill="#d9a400"/>',
+  hdac:'<circle cx="32" cy="32" r="20" fill="none" stroke="#c33" stroke-width="5"/><path d="M18 46L46 18" stroke="#c33" stroke-width="5"/>',
+  ins:'<rect x="6" y="40" width="52" height="6" rx="3" fill="#888"/><rect x="27" y="10" width="10" height="34" rx="3" fill="#0a8f8f"/>',
+  actA:'<rect x="6" y="42" width="52" height="6" rx="3" fill="#888"/><path d="M14 42a10 10 0 0 1 20 0z" fill="currentColor"/><circle cx="46" cy="30" r="9" fill="none" stroke="currentColor" stroke-width="3"/>',
+  actB:'<rect x="6" y="42" width="52" height="6" rx="3" fill="#888"/><circle cx="20" cy="30" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 42a10 10 0 0 1 20 0z" fill="currentColor"/>',
+  meth:'<rect x="6" y="40" width="52" height="6" rx="3" fill="#888"/><circle cx="22" cy="26" r="9" fill="#555"/><circle cx="42" cy="26" r="9" fill="#555"/><text x="32" y="16" font-size="10" text-anchor="middle" fill="#555">CH3</text>'
+};
+const isRed=c=>!c.j&&(c.s==='d'||c.s==='h');
+const cname=c=>c.j?'Joker':rname(c.r)+SYM[c.s];
+const cardHTML=(c,cls='',idx)=>{
+  const ro=role(c);
+  const ix=c.j?'<b>★</b>':`<b>${rname(c.r)}</b><i>${SYM[c.s]}</i>`;
+  return `<div class="pc ${isRed(c)?'red':''} ${cls}" ${idx!=null?`data-i="${idx}" role="button" tabindex="0" aria-label="${cname(c)}, ${ro.n}"`:''} style="--pc:${c.j?'#555':`var(--${c.s})`}"><span class="ix">${ix}</span><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[ro.k]}</svg><span class="nm">${ro.n}</span><span class="ix br" aria-hidden="true">${ix}</span></div>`;
+};
+const backHTML=(cls='',attr='')=>`<div class="pc back ${cls}" ${attr}></div>`;
+
+/* ---------- state ---------- */
+let G=null,sel=[],mode=null;
+let flat=true;
+try{flat=localStorage.getItem('obd-view')!=='upright'}catch(e){}
+const saveView=()=>{try{localStorage.setItem('obd-view',flat?'flat':'upright')}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const newDeck=()=>{const d=[];let id=0;for(const s of SUITS)for(let r=1;r<=13;r++)d.push({id:id++,s,r});d.push({id:id++,j:true},{id:id++,j:true});return shuffle(d)};
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
+const log=m=>{G.log.unshift(m);if(G.log.length>60)G.log.pop()};
+const draw=()=>{if(!G.deck.length){const top=G.discard.pop();G.deck=shuffle(G.discard);G.discard=top?[top]:[];log('Draw pile ran out, so the discard pile was shuffled back in.')}return G.deck.pop()};
+const cur=()=>G.p[G.turn];
+const ready=p=>!!(p.g.chrom&&p.g.gtf&&p.g.pol&&p.g.actA&&p.g.actB&&!p.g.meth);
+
+/* ---------- seating ----------
+   Turn order runs counter-clockwise, like mahjong: bottom, right, top, left.
+   flat:    seats are fixed and each one is turned to face its side.
+   upright: nothing is turned; the current player is always at the bottom. */
+const POS={2:['bottom','top'],3:['bottom','right','top'],4:['bottom','right','top','left']};
+const ANG={bottom:0,right:270,top:180,left:90};
+const seatOf=i=>{const n=G.p.length;return POS[n][flat?i:(i-G.turn+n)%n]};
+const facing=()=>flat&&G&&!G.over?ANG[seatOf(G.turn)]:0;
+
+function show(html,{dim=false,turn=false}={}){
+  const ov=$('ov');ov.hidden=false;ov.className='overlay'+(dim?' dim':'');ov.innerHTML=html;
+  const b=ov.querySelector('.box'),a=turn?facing():0;
+  if(b&&a)b.classList.add('r'+a);
+}
+const hide=()=>{$('ov').hidden=true;$('ov').innerHTML=''};
+
+function start(names){
+  G={deck:newDeck(),discard:[],p:names.map((n,i)=>({name:n,s:SUITS[i],hand:[],g:{},mrna:0,on:0})),turn:0,phase:'draw',plays:2,moments:[],log:[],over:false,revealed:false};
+  for(let k=0;k<5;k++)for(const p of G.p)p.hand.push(draw());
+  G.discard.push(draw());
+  log('A new cell. Every gene starts off.');
+  beginTurn();
+}
+function beginTurn(){
+  sel=[];mode=null;G.revealed=false;G.flip=false;
+  if(flat){hide();render();return}
+  const p=cur();
+  render();
+  show(`<div class="box" style="text-align:center"><p>Pass the device to</p><h2 style="color:${col(p.s)}">${esc(p.name)}</h2><p>${SYM[p.s]} ${GENE[p.s]} · turned on by ${SIG[p.s].toLowerCase()}</p><button class="pri" id="rv">Show my hand</button></div>`);
+  $('rv').onclick=()=>{G.revealed=true;hide();render()};
+}
+
+function setupScreen(){
+  show(`<div class="box"><h2>Off by Default</h2><p>A card game for 2–4 players. Each of you is one gene in the same liver cell. You build your gene, but it only turns on when its own signal comes. Most moments, no signal comes at all.</p>
+  <div id="pl">${SUITS.map((s,i)=>`<div class="prow"><span class="chip" style="background:${fill(s)}">${SYM[s]} ${GENE[s]}</span><input id="n${i}" value="${i<2?'Player '+(i+1):''}" placeholder="${i<2?'Name':'Leave blank to skip'}" aria-label="Player for ${GENE[s]}"></div>`).join('')}</div>
+  <div class="modes" role="radiogroup" aria-label="View">
+    <label><input type="radio" name="view" value="flat" ${flat?'checked':''}><b>Flat table</b>Lay the laptop flat. Each player sits on one side and their cards face them.</label>
+    <label><input type="radio" name="view" value="upright" ${flat?'':'checked'}><b>Upright</b>Everything reads horizontally. The current player is at the bottom; pass the device between turns.</label>
+  </div>
+  <p style="font-size:14px">First gene to make <b>3 mRNA</b> wins. Leave a name blank to play with fewer genes.</p>
+  <div class="acts"><button class="pri" id="go">Start</button><button id="r2">Read the rules</button></div></div>`);
+  $('go').onclick=()=>{const n=[0,1,2,3].map(i=>$('n'+i).value.trim()).filter(Boolean);if(n.length<2){toast('Enter at least 2 players');return}
+    flat=document.querySelector('input[name=view]:checked').value==='flat';saveView();start(n)};
+  $('r2').onclick=()=>rules(setupScreen);
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  const tb=$('table');
+  tb.classList.toggle('upright',!flat);
+  const used={};
+  if(G)G.p.forEach((p,i)=>used[seatOf(i)]=i);
+  tb.classList.toggle('noL',used.left==null);
+  tb.classList.toggle('noR',used.right==null);
+  const ui=G&&!G.over?turnUI():{ph:'',acts:'',info:''};
+  for(const pos of ['top','left','right','bottom']){
+    const el=$('seat-'+pos),i=used[pos];
+    if(i==null){el.hidden=true;continue}
+    const p=G.p[i],me=i===G.turn&&!G.over,tgt=!!(mode&&mode.target&&i!==G.turn&&validTarget(mode,p));
+    el.hidden=false;
+    el.className='seat'+(me?' me':'')+(G.flip&&G.moments.length&&G.moments[G.moments.length-1].res[i]==='on'?' fired':'')+(tgt?' target':'')+(flat&&ANG[pos]?' r'+ANG[pos]:'');
+    el.style.setProperty('--gc',col(p.s));
+    if(tgt){el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Target the '+GENE[p.s]);el.onclick=()=>attack(i);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();attack(i)}}}
+    else{el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('aria-label');el.onclick=el.onkeydown=null}
+    el.firstElementChild.innerHTML=seatHTML(p,i,me,ui);
+  }
+  const c=$('center'),a=facing();
+  c.className='center'+(a?' r'+a:'');
+  $('cin').innerHTML=centerHTML(ui);
+  bind();
+}
+function slot(c,label,hint,cls=''){
+  return c?`<div class="slot full ${isRed(c)?'red':''} ${cls}"><b>${c.j?'★':rname(c.r)+SYM[c.s]}</b>${role(c).sn}</div>`:`<div class="slot ${cls}">${label}<b>${hint}</b></div>`;
+}
+function seatHTML(p,i,me,ui){
+  const g=p.g;
+  const st=g.meth?'Silenced by methylation':!g.chrom?'Chromatin closed: off':ready(p)?'Ready, waiting for '+SIG[p.s].toLowerCase():'Off: still being built';
+  const face=G.over||(me&&G.revealed);
+  const tap=me&&!G.revealed&&!G.flip;
+  const hand=p.hand.map((c,k)=>`<div class="cw">${face?cardHTML(c,me&&sel.includes(k)?'sel':'',me?k:null):backHTML()}</div>`).join('')+(tap?'<button class="tap" id="reveal">Tap to show your hand</button>':'');
+  return `<div class="sc">
+  <div class="shead"><span class="gn">${SYM[p.s]} ${GENE[p.s]}</span><span class="pn">${esc(p.name)}</span><span class="mrna" aria-label="${p.mrna} of 3 mRNA">${'●'.repeat(Math.min(3,p.mrna))}${'○'.repeat(Math.max(0,3-p.mrna))} mRNA</span><span class="flag">${st}${g.ins?' · insulated (9'+SYM[g.ins.s]+')':''}</span>${me&&!G.revealed&&!G.flip?'<span class="phase">Your turn</span>':''}</div>
+  <div class="gene ${g.chrom?'':'closed'}">${slot(g.chrom,'Open','Q','chrom')}${slot(g.gtf,'TFIID','10')}${slot(g.pol,'Pol II','A')}${slot(g.actA,'Act. A',SYM[p.s]+'2–5')}${slot(g.actB,'Act. B',SYM[p.s]+'6–8')}${slot(g.med,'Mediator','K')}${g.meth?'<div class="meth"><span>CH3 methylated</span></div>':''}</div>
+  <div class="hand ${tap?'down':''}" ${tap?'id="handDown"':''} aria-label="${p.hand.length} cards in hand">${hand}</div></div>`;
+}
+function validTarget(m,p){
+  if(m.kind==='meth')return !p.g.meth;
+  if(m.kind==='hdac')return !!p.g.chrom;
+  if(m.kind==='rep')return !!(p.g.actA||p.g.actB);
+  return false;
+}
+/* phase text, action buttons and help text for the player whose turn it is */
+function turnUI(){
+  const p=cur();
+  if(G.flip) return {ph:'Signal flip',acts:'',info:'The signal card has been flipped.'};
+  if(!G.revealed) return {ph:'Your turn',acts:'',info:`It is ${esc(p.name)}'s turn. Everyone else, look away, then ${esc(p.name)} taps their hand to turn it face up.`};
+  let ph={draw:'Step 1: draw a card',play:`Step 2: play up to ${G.plays} more card${G.plays===1?'':'s'}`,discard:`Step 3: discard down to 5 (you have ${p.hand.length})`}[G.phase];
+  let acts='',info='';
+  if(G.phase==='draw'){
+    const top=G.discard[G.discard.length-1];
+    acts=`<button class="pri" id="dDeck">Draw from pile</button><button id="dDisc" ${top?'':'disabled'}>Take discard${top?': '+cname(top):''}</button>`;
+    info='Draw from the pile or take the top discard. You can also tap the piles here.';
+  }else if(G.phase==='play'){
+    if(mode&&mode.kind==='demeth'){ph='Pick 2 cards to discard';acts=`<button class="pri" id="dmOk" ${sel.length===2?'':'disabled'}>Discard these 2</button><button id="cancel">Cancel</button>`;info='Removing methylation costs 2 cards and both of your plays.'}
+    else if(mode&&mode.target){ph='Tap a highlighted gene';acts=`<button id="cancel">Cancel</button>`;info='Tap one of the highlighted genes to target it.'}
+    else{
+      const c=sel.length===1?p.hand[sel[0]]:null;
+      if(c){acts+=cardActions(c,p);const r=role(c);info=`<b>${cname(c)} · ${r.n}.</b> ${r.t}`;
+        if(!c.j&&c.r>=2&&c.r<=8&&c.s!==p.s)info+=' <b>This activator belongs to another gene.</b> Discard it or hold it.';
+        else{const w=whyNot(c,p);if(w)info+=` <b>${w}</b>`}}
+      else info='Tap a card to see what it does and where it can go.';
+      if(p.g.meth&&G.plays===2) acts+=`<button id="demeth">Remove methylation (discard 2)</button>`;
+      acts+=`<button class="pri" id="endPlay">Done playing</button>`;
+    }
+  }else if(G.phase==='discard'){
+    acts=`<button class="pri" id="disc" ${sel.length===1?'':'disabled'}>Discard selected</button>`;
+    info='Tap a card, then discard it.';
+  }
+  return {ph,acts,info};
+}
+function whyNot(c,p){
+  const g=p.g,r=c.r;
+  if(c.j||r===11)return '';
+  if(G.plays<1)return 'You have no plays left this turn.';
+  if(r===9)return g.ins?'Your gene already has an insulator.':'';
+  if(g.meth)return 'Your gene is methylated. Remove the tag before building on it.';
+  const k=r===12?'chrom':r===10?'gtf':r===1?'pol':r===13?'med':r<=5?'actA':'actB';
+  if(g[k])return 'That slot on your gene is already filled.';
+  if(k!=='chrom'&&!g.chrom)return 'Your chromatin is closed. Place a Q first.';
+  return '';
+}
+function cardActions(c,p){
+  if(G.plays<1)return '';
+  const g=p.g,r=c.r,can=k=>!g.meth&&!g[k]&&(k==='chrom'||g.chrom);
+  const others=G.p.filter((_,i)=>i!==G.turn);
+  const b=(a,t,ok)=>`<button data-act="${a}" ${ok?'':'disabled'}>${t}</button>`;
+  if(c.j) return b('meth','Methylate another gene',others.some(o=>!o.g.meth));
+  if(r===12) return b('place:chrom','Place: open my chromatin',can('chrom'));
+  if(r===10) return b('place:gtf','Place on my promoter',can('gtf'));
+  if(r===1) return b('place:pol','Place on my promoter',can('pol'));
+  if(r===13) return b('place:med','Place: loop my enhancer',can('med'));
+  if(r===9) return b('place:ins','Insulate my gene',!g.ins);
+  if(r===11) return b('hdac','HDAC: close a gene',others.some(o=>o.g.chrom))+b('rep','Repressor: remove activator',others.some(o=>o.g.actA||o.g.actB));
+  if(c.s!==p.s) return '';
+  return b('place:'+(r<=5?'actA':'actB'),'Place on my enhancer',can(r<=5?'actA':'actB'));
+}
+function centerHTML(ui){
+  const head=`<div class="chead"><h1>Off by Default</h1><div class="cbtn"><button id="viewBtn" title="Switch between flat table and upright">View: ${flat?'Flat table':'Upright'}</button><button id="fsBtn">Full screen</button><button id="rulesBtn">Rules</button><button id="newBtn">New game</button></div></div>`;
+  if(!G) return `<div class="cc">${head}<div></div></div>`;
+  const n=G.moments.length,last=G.moments[n-1],quiet=G.moments.filter(m=>!m.suit).length;
+  const top=G.discard[G.discard.length-1],canDraw=!G.over&&G.revealed&&G.phase==='draw';
+  const hot=canDraw?'hot" role="button" tabindex="0':'';
+  return `<div class="cc">${head}<div class="cmain">
+  <div class="piles">
+    <div class="pile">${G.deck.length?backHTML(hot,'id="pDeck" aria-label="Draw pile"'):'<div class="pc empty"></div>'}<span>Draw · ${G.deck.length}</span></div>
+    <div class="pile">${top?cardHTML(top,canDraw?'hot':'').replace('<div ','<div id="pDisc" '+(canDraw?'role="button" tabindex="0" ':'')):'<div class="pc empty"></div>'}<span>Discard · ${G.discard.length}</span></div>
+    <div class="pile">${last?cardHTML(last.card):'<div class="pc empty"></div>'}<span>Last signal</span></div>
+  </div>
+  <div class="sig">${last?(last.suit?`<b style="color:${col(last.suit)}">${SIG[last.suit]}</b><span>Only the ${GENE[last.suit].toLowerCase()} can respond.</span>`:`<b>Quiet</b><span>No signal. Every gene stays off.</span>`):'<b>No moments yet</b><span>A signal card is flipped after every turn.</span>'}
+    <div style="font-size:.88em;color:var(--mute);margin-top:2px">Moments ${n} · Quiet ${quiet}${n?` (${Math.round(quiet/n*100)}%)`:''}</div></div>
+  <div class="turn" style="--gc:${col(cur().s)}">${G.over?`<h2>Game over</h2><div class="info"><b>${esc(G.winner.name)} wins.</b> The ${GENE[G.winner.s].toLowerCase()} made 3 mRNA. All hands are now face up.</div><div class="acts"><button class="pri" id="res">Show results</button><button id="again2">Play again</button></div>`:`<h2>${SYM[cur().s]} ${esc(cur().name)}<small>${ui.ph}</small></h2><div class="info">${ui.info}</div><div class="acts">${ui.acts}</div>`}</div>
+  <div class="tlbox"><div class="tl">${G.p.map((p,i)=>`<div class="tlrow"><span style="color:${col(p.s)}">${SYM[p.s]} ${esc(p.name)}</span><div class="cells">${G.moments.map(m=>`<span class="cell ${m.res[i]}${m.suit?'':' q'}"></span>`).join('')}</div><span class="pct">${p.on}/${n} on${n?` · ${Math.round(p.on/n*100)}%`:''}</span></div>`).join('')}</div>
+    <div class="legend"><span><i style="background:var(--on)"></i>On</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--on)"></i>Signal came, gene not ready</span><span><i style="background:var(--line)"></i>Off</span></div></div>
+  <div class="log">${G.log.map(l=>`<div>${l}</div>`).join('')}</div>
+  </div></div>`;
+}
+function bind(){
+  const on=(id,f)=>{const b=$(id);if(!b)return;b.onclick=f;if(b.tagName!=='BUTTON')b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}};
+  on('viewBtn',()=>{flat=!flat;saveView();render()});
+  on('fsBtn',()=>{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here'))});
+  on('rulesBtn',()=>rules());
+  on('newBtn',setupScreen);
+  on('res',()=>endScreen(G.winner));on('again2',setupScreen);
+  if(!G||G.over)return;
+  const p=cur();
+  document.querySelectorAll('.seat.me .pc[data-i]').forEach(el=>{const f=()=>pick(+el.dataset.i);el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+  const dDeck=()=>{const c=draw();if(c)p.hand.push(c);log(`${esc(p.name)} drew from the pile.`);G.phase='play';render()};
+  const dDisc=()=>{p.hand.push(G.discard.pop());log(`${esc(p.name)} took the discard.`);G.phase='play';render()};
+  on('reveal',e=>{if(e&&e.stopPropagation)e.stopPropagation();G.revealed=true;render()});
+  on('handDown',()=>{G.revealed=true;render()});
+  on('dDeck',dDeck);on('dDisc',dDisc);
+  if(G.revealed&&G.phase==='draw'){on('pDeck',dDeck);on('pDisc',dDisc)}
+  on('endPlay',endPlay);
+  on('cancel',()=>{mode=null;sel=[];render()});
+  on('demeth',()=>{mode={kind:'demeth'};sel=[];render()});
+  on('dmOk',()=>{discardIdx(p,sel);p.g.meth=null;G.plays=0;log(`${esc(p.name)} removed the methyl tag (demethylation took 2 cards).`);mode=null;sel=[];endPlay()});
+  on('disc',()=>{discardIdx(p,sel);sel=[];if(p.hand.length<=5)signal();else render()});
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>doAct(b.dataset.act));
+}
+
+/* ---------- moves ---------- */
+function pick(i){
+  if(G.phase==='draw')return;
+  if(mode&&mode.kind==='demeth'){sel=sel.includes(i)?sel.filter(x=>x!==i):sel.length<2?[...sel,i]:sel}
+  else{mode=null;sel=sel[0]===i?[]:[i]}
+  render();
+}
+function discardIdx(p,idx){[...idx].sort((a,b)=>b-a).forEach(i=>G.discard.push(p.hand.splice(i,1)[0]))}
+function doAct(a){
+  const p=cur(),i=sel[0],c=p.hand[i];
+  if(a.startsWith('place:')){const k=a.slice(6);p.g[k]=c;p.hand.splice(i,1);G.plays--;log(`${esc(p.name)} placed ${role(c).n}.`);sel=[];if(G.plays<1)endPlay();else render();return}
+  mode={kind:a,target:true,idx:i};render();
+}
+function attack(ti){
+  const p=cur(),t=G.p[ti],c=p.hand[mode.idx],k=mode.kind;
+  p.hand.splice(mode.idx,1);G.plays--;
+  if(t.g.ins){G.discard.push(c,t.g.ins);t.g.ins=null;log(`${esc(t.name)}'s insulator blocked ${esc(p.name)}'s ${role(c).n}.`);toast('Blocked by an insulator')}
+  else if(k==='meth'){t.g.meth=c;log(`${esc(p.name)} methylated the ${GENE[t.s].toLowerCase()}. It is silenced.`)}
+  else if(k==='hdac'){G.discard.push(c,t.g.chrom);t.g.chrom=null;log(`${esc(p.name)} used HDAC: the ${GENE[t.s].toLowerCase()} lost its acetylation and closed up.`)}
+  else{const s=t.g.actB?'actB':'actA';G.discard.push(c,t.g[s]);t.g[s]=null;log(`${esc(p.name)}'s repressor knocked an activator off the ${GENE[t.s].toLowerCase()}.`)}
+  mode=null;sel=[];if(G.plays<1)endPlay();else render();
+}
+function endPlay(){mode=null;sel=[];if(cur().hand.length>5){G.phase='discard';render()}else signal()}
+
+function signal(){
+  const c=draw();
+  if(!c){toast('No cards left to flip');G.turn=(G.turn+1)%G.p.length;G.phase='draw';G.plays=2;beginTurn();return}
+  const suit=!c.j&&(c.r>=9||c.r===1)?c.s:null;
+  const res=G.p.map(p=>{
+    if(!suit||p.s!==suit)return '';
+    if(ready(p)){const m=p.g.med?2:1;p.mrna+=m;p.on++;G.discard.push(p.g.actA,p.g.actB);p.g.actA=p.g.actB=null;log(`<b>${SIG[suit]}! The ${GENE[p.s].toLowerCase()} was transcribed: +${m} mRNA.</b> Its activators fell off.`);return 'on'}
+    log(`${SIG[suit]} arrived, but the ${GENE[p.s].toLowerCase()} wasn't ready. Missed it.`);return 'miss';
+  });
+  if(!suit)log('Signal flip: Quiet. Every gene stays off.');
+  G.discard.push(c);
+  G.moments.push({card:c,suit,res});
+  G.revealed=false;G.flip=true;
+  const win=G.p.find(p=>p.mrna>=3);
+  if(win){G.over=true;G.winner=win;render();endScreen(win);return}
+  render();
+  showFlip(c,suit,res.includes('on'),()=>{G.turn=(G.turn+1)%G.p.length;G.phase='draw';G.plays=2;beginTurn()});
+}
+function showFlip(c,suit,hit,next){
+  show(`<div class="box" style="text-align:center"><p>Signal flip, moment ${G.moments.length}</p><div class="flipcard">${cardHTML(c)}</div>
+  <h2 style="color:${suit?col(suit):'var(--mute)'}">${suit?SIG[suit]:'Quiet'}</h2><p>${suit?(hit?'A gene turned on. Its activators fell off, so it is off again.':`Only the ${GENE[suit].toLowerCase()} can respond, and it was not ready (or not in play).`):'No signal this moment. Every gene stays off, even the ready ones.'}</p><button class="pri" id="nx">Next player</button></div>`,{dim:flat,turn:true});
+  $('nx').onclick=next;$('nx').focus();
+}
+function endScreen(w){
+  const n=G.moments.length,q=G.moments.filter(m=>!m.suit).length;
+  show(`<div class="box"><h2 style="color:${col(w.s)}">${esc(w.name)} wins</h2><p>The ${GENE[w.s].toLowerCase()} made 3 mRNA.</p>
+  <p>Over <b>${n}</b> moments, <b>${q}</b> (${Math.round(q/n*100)}%) had no signal at all.</p>
+  <div class="tl">${G.p.map(p=>`<div class="tlrow" style="font-size:14px;color:var(--ink);grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto"><span style="color:${col(p.s)}">${SYM[p.s]} ${GENE[p.s]}</span><span>off ${n-p.on} of ${n}</span><span class="pct">${Math.round((n-p.on)/n*100)}% off</span></div>`).join('')}</div>
+  <p style="margin-top:12px">Same genome, same cell, and still every gene was off almost all the time. Each one turned on only when its own signal came while its chromatin, promoter and enhancer were all in place.</p>
+  <div class="acts"><button class="pri" id="again">Play again</button><button id="cl">See the board</button></div></div>`);
+  $('again').onclick=setupScreen;$('cl').onclick=hide;
+}
+function rules(back){
+  show(`<div class="box" style="max-width:720px"><h2>Rules</h2>
+  <p><b>Goal:</b> be the first gene to make 3 mRNA.</p>
+  <p><b>Your gene turns on only if all of these are true:</b> a Q (acetylation) has opened its chromatin; a 10 (TFIID) and an A (Pol II) sit on its promoter; an Activator A (2–5) and an Activator B (6–8) <i>of your suit</i> sit on its enhancer; it is not methylated; and the signal card flipped is your suit. A K (Mediator) loops the DNA and doubles your mRNA.</p>
+  <p><b>Your turn:</b> draw 1 card (pile or discard), play up to 2 cards, discard down to 5. Then a signal card is flipped. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
+  <p><b>Attacks:</b> J = HDAC (remove a gene's acetylation) or repressor (knock off an activator). Joker = methylate a gene; its owner spends both plays and 2 cards to remove it. 9 = insulator, which blocks the next attack on your gene.</p>
+  <p><b>After a gene turns on,</b> its activators fall off. It has to be rebuilt before the next signal.</p>
+  <p><b>Views:</b> in Flat table the laptop lies flat and each side faces its player; turns go counter-clockwise. In Upright everything reads horizontally and the current player is at the bottom.</p>
+  <div class="acts"><button class="pri" id="cl">Close</button></div></div>`,{dim:!!G&&!back,turn:!back});
+  $('cl').onclick=()=>{if(back)back();else if(!G)setupScreen();else hide()};
+}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode){mode=null;sel=[];render()}});
+render();
+setupScreen();
+}
+</script>
+</body>
+</html>
