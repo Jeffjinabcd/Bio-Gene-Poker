@@ -146,7 +146,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-off
 .overlay{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-size:16px}
 .overlay.dim{background:#000b}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);max-width:620px;width:100%;transform:rotate(var(--a,0deg))}
+.box.wide{max-width:720px}
 .box.r90,.box.r270{max-width:min(620px,calc(100dvh - 40px));max-height:calc(100vw - 40px);overflow:auto}
+.box.wide.r90,.box.wide.r270{max-width:min(720px,calc(100dvh - 40px));font-size:14px;padding:18px}
 .box h2{font-size:28px;margin-bottom:10px}
 .box p{color:var(--mute);margin:8px 0}
 .box button{font-size:15px;min-height:44px;padding:0 16px;border-radius:10px}
@@ -484,7 +486,7 @@ function endScreen(w){
   $('again').onclick=setupScreen;$('cl').onclick=hide;
 }
 function rules(back){
-  show(`<div class="box" style="max-width:720px"><h2>Rules</h2>
+  show(`<div class="box wide"><h2>Rules</h2>
   <p><b>Goal:</b> be the first gene to make 3 mRNA.</p>
   <p><b>Your gene turns on only if all of these are true:</b> a Q (acetylation) has opened its chromatin; a 10 (TFIID) and an A (Pol II) sit on its promoter; an Activator A (2–5) and an Activator B (6–8) <i>of your suit</i> sit on its enhancer; it is not methylated; and the signal card flipped is your suit. A K (Mediator) loops the DNA and doubles your mRNA.</p>
   <p><b>Your turn:</b> draw 1 card (pile or discard), play up to 2 cards, discard down to 5. Then a signal card is flipped. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
