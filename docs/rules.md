@@ -1,75 +1,48 @@
-# Off by Default: rules
+# Off by Default: Eukaryotic Gene Regulation Project
 
-## The idea
+2–4 Players | Standard 52-Card Deck + 2 Jokers | Goal: First gene to 3 mRNA win
 
-Each player is one gene in the same liver cell, and everyone draws from the same deck. The deck stands for one genome and one nucleus that all genes share. To be expressed, a gene must pass every layer of control at once: open chromatin, the basal machinery at the promoter, the right combination of activators at the enhancer, no silencing, and the right signal at the right moment. More than half of all moments have no signal. When a gene finally fires, its activators fall off and it goes back to off.
+## 1. Setup & Suits
 
-## The deck
+Each player represents one gene in the same liver cell and claims a suit. Only Activators (2-8) belong to a specific suit; all the other cards represent shared cellular machinery, and can work for any gene.
 
-Suits are signal pathways, and each player's gene belongs to one suit. Ranks are parts of the regulatory machinery. Only the activators (2–8) depend on suit. Every other part is shared by all genes.
+List of Suits:
 
-| Suit | Gene (liver cell) | Signal that turns it on |
+- Diamonds: Sugar making gene (Glucagon)
+- Hearts: Sugar storing gene (Insulin)
+- Clubs: Drug cleanup gene
+- Spades Infection response gene
+
+Setup:
+
+Shuffle all the cards (54), and deal 5 cards to each player. Place the rest of the deck in the middle face down as the drawing pile, and flip 1 card face up to start the discard pile.
+
+## 2. Card Refrence:
+
+| Card Number/Rank | Cell Role | Effect |
 |---|---|---|
-| ♦ Diamonds | Sugar-making gene | Glucagon (fasting) |
-| ♥ Hearts | Sugar-storing gene | Insulin (after a meal) |
-| ♣ Clubs | Drug-cleanup gene | A drug or toxin |
-| ♠ Spades | Infection-response gene | An infection signal |
+| Queen | HAT (Chromatin) | Opens the chromatin. Must be played first to allow other cards to be placed on your gene. |
+| 10 | GTFs (Promoter) | Basal gene (1 of 2 required). |
+| Ace | RNA II (Promoter) | Basal gene (1 or 2 required). |
+| 2-5 | Activator A (Enhancer) | Binds enhancer to gene (1 of 2 required). Must match your suit. |
+| 6-8 | Activator B (Enhancer) | Binds enhancer to gene (1 of 2 required). Must match your suit. |
+| King | Mediator (Optional bonus) | Loops enhancer to promoter; grants +1 bonus mRNA when your gene activates. |
+| 9 | Insulator (Defense) | Place on your gene (limit 1). Blocks and discards the next Jack or Joker played on you. |
+| Jack | HDAC / Repressor (Attack) | Play on an opponent’s gene to discard it’s Queen (HDAC) or on one Activator. |
+| Joker | DNA Methylation (Slience) | Play on an opponent’s gene to lock it (cannot transcribe or receive new cards). To remove, discard two cards from your hand; this uses both of your plays for that turn. |
 
-| Rank | Part | What it does in the game |
-|---|---|---|
-| Q | HAT (histone acetylation) | Opens chromatin. It has to go on the gene first. |
-| 10 | General transcription factors (TFIID on the TATA box) | Half of the basal pair at the promoter |
-| A | RNA polymerase II | The other half of the basal pair |
-| 2–5 | Activator A, own suit only | Binds the gene's enhancer |
-| 6–8 | Activator B, own suit only | Binds the enhancer next to Activator A |
-| K | Mediator | Loops the enhancer to the promoter. Optional, worth +1 mRNA. |
-| J | HDAC or repressor | Attack: close a gene's chromatin, or knock off an activator |
-| 9 | Insulator | Defense: blocks the next attack on your gene |
-| Joker | DNA methylation | Locks a gene until it is demethylated |
+## 3. Turn structure
 
-Activators of other suits do nothing for you. Discard them, and someone else may pick them up.
+1. **Draw:** Take one card from the draw pile, the top of the discard pile, or the current signal card.
+2. **Play (up to 2 cards):** Build your gene, place an insulator, or play an attack card on an opponent.
+3. **Discard:** Discard back to 5 card hand.
+4. **Flip the Signal:** Turn over the top card of the draw pile, and put the previous signal card under the discard pile if nobody took it.
 
-## Building a gene
+## 4. Resolving the Signal Flip
 
-A gene is ready when its board holds:
+A gene is ready when it has a Queen + 10 + Ace + correct suit 2-5 + correct suit 6-8 (plus optional K) and has no Joker on it.
 
-1. **Chromatin: Q.** Goes first. Nothing else can be placed until a Q is down.
-2. **Promoter: 10 and A.** The basal pair every gene needs.
-3. **Enhancer: one Activator A (2–5) and one Activator B (6–8), both of your suit.** One activator alone is not enough.
-4. **Optional: K (Mediator).** The gene makes 2 mRNA instead of 1.
-
-A ready gene is still off. It turns on only when a signal card for its own pathway is flipped, and only if it is not methylated.
-
-## A turn
-
-Setup: each player picks a suit. Shuffle all 54 cards and deal 5 to each player. Put the rest face down as the draw pile and turn one card up to start the discard pile.
-
-On your turn:
-
-1. **Draw** one card: from the draw pile, the top of the discard, or the last signal card.
-2. **Play** up to two cards: place a card on your gene, attack another gene, or set an insulator.
-3. **Discard** down to 5 cards.
-4. **Flip the signal:** turn over the top card of the draw pile. Each flip is one moment in the life of the cell.
-
-| Signal card | Meaning | How often |
-|---|---|---|
-| 2–8 or a joker | Quiet. Every gene stays off. | 30 of 54 cards (56%) |
-| 9, 10, J, Q, K or A | Signal for that suit | 6 of 54 per suit (11%) |
-
-When a signal comes, every ready, unmethylated gene of that suit is transcribed at once, no matter whose turn it is. The player takes 1 mRNA, or 2 with a Mediator. The two activators then fall off into the discard pile. Chromatin and the basal pair stay. The signal card stays face up on its own spot beside the draw pile, so the next player may draw from the pile, take the top discard, or take the signal card. At the next flip an untaken signal card slides under the discard pile. If the draw pile runs out, shuffle the discard pile into a new one.
-
-## Attacks, defense and silencing
-
-Each of these counts as one of your two plays, except demethylation, which uses both.
-
-| Card | Play it on | Effect | Biology |
-|---|---|---|---|
-| J as HDAC | Another gene | Discard that gene's Q. Its other cards stay but don't count, and nothing new can be added until a new Q goes down. | Deacetylation closes chromatin. |
-| J as repressor | Another gene | Discard one of its activators. | A repressor pushes out activation. |
-| 9 Insulator | Your own gene, one at a time | Blocks the next J or joker played on your gene. Both cards are then discarded. | An insulator keeps outside regulation off this gene. |
-| Joker | Another gene | Methylates it. It can't be transcribed, and nothing new can be added. | DNA methylation silences a gene. |
-| Discard 2 cards from your hand | Your methylated gene | Removes the joker. Uses both plays. | Silencing is easy to add and slow to undo. |
-
-## Winning
-
-The first gene to make 3 mRNA wins. At the end, count the signal flips and how many times each gene was on. Each gene is usually on in only a few percent of moments, and that number is the point of the game.
+- **2-8 or Jocker - Quiet:** No signal arrives, and all genes remain off.
+- **9, 10, Jack, Queen, King, or Ace - Pathway Signal:** Every ready gene matching the signal flip card’s suit activates immediately (doesn’t matter who’s turn it is):
+  - Scores 1 mRNA (or 2 mRNA if K is attached).
+  - Discard both Activators as the signal passes, but keeps Queen, 10, Ace, and King on your gene.
