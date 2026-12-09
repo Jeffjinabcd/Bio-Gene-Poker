@@ -46,7 +46,7 @@ Setup: each player picks a suit. Shuffle all 54 cards and deal 5 to each player.
 
 On your turn:
 
-1. **Draw** one card from the pile or the top of the discard.
+1. **Draw** one card: from the draw pile, the top of the discard, or the last signal card.
 2. **Play** up to two cards: place a card on your gene, attack another gene, or set an insulator.
 3. **Discard** down to 5 cards.
 4. **Flip the signal:** turn over the top card of the draw pile. Each flip is one moment in the life of the cell.
@@ -56,7 +56,7 @@ On your turn:
 | 2–8 or a joker | Quiet. Every gene stays off. | 30 of 54 cards (56%) |
 | 9, 10, J, Q, K or A | Signal for that suit | 6 of 54 per suit (11%) |
 
-When a signal comes, every ready, unmethylated gene of that suit is transcribed at once, no matter whose turn it is. The player takes 1 mRNA, or 2 with a Mediator. The two activators then fall off into the discard pile. Chromatin and the basal pair stay. The signal card goes to the discard pile. (In the web version the signal card stays on its own spot until the next flip, so the next player may draw from the pile, take the top discard, or take the signal card; it then slides under the discard pile.) If the draw pile runs out, shuffle the discard pile into a new one.
+When a signal comes, every ready, unmethylated gene of that suit is transcribed at once, no matter whose turn it is. The player takes 1 mRNA, or 2 with a Mediator. The two activators then fall off into the discard pile. Chromatin and the basal pair stay. The signal card stays face up on its own spot beside the draw pile, so the next player may draw from the pile, take the top discard, or take the signal card. At the next flip an untaken signal card slides under the discard pile. If the draw pile runs out, shuffle the discard pile into a new one.
 
 ## Attacks, defense and silencing
 

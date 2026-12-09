@@ -2,7 +2,7 @@
 
 Play it at https://jeffjinabcd.github.io/Bio-Gene-Poker/
 
-This manual describes the web game exactly as it plays now. The original paper rules are in [rules.md](rules.md); where the web version differs, this manual says so.
+This manual describes the web game exactly as it plays now. The rules with their biology are in [rules.md](rules.md). A printable mat for playing with real cards is in [../print/player-mat.pdf](../print/player-mat.pdf).
 
 ## 1. The idea in one minute
 
@@ -38,7 +38,7 @@ Your choices are remembered for next time.
 - **Seats never move.** Turn order is counter-clockwise: bottom, right, top, left. With 2 players they sit bottom and top; with 3, bottom, right and top.
 - **Whose turn it is:** that player's whole panel pulses in their colour, and a glowing bar on the edge of the centre points at them.
 - **Each player's panel** shows their name, their points (● ● ●), a one-line status, their 8 board slots and their hand.
-- **The centre** holds three piles (draw pile, discard, signal), the current step and a small hint, the result of the last flip, and a timeline of every flip so far.
+- **The centre** holds three piles (draw pile, signal, discard), the current step and a small hint, the result of the last flip, and a timeline of every flip so far.
 - **The bottom bar** never turns: View, Card back, Show log, Full screen, Rules, and Hold for new game.
 
 Status line meanings:
@@ -93,7 +93,7 @@ A card flies from the draw pile, turns over in the air and lands on the signal s
 - After you score, your Act. A and Act. B cards are removed. Your Q, 10, A and K stay. You need two new suit cards to be ready again.
 - The result stays in the glowing box in the centre until the next flip: green when someone scored, the suit's colour for a miss, grey for Quiet.
 
-*Web difference:* in the paper rules the signal card goes onto the discard pile. Here it stays on its own spot so the next player can choose it or the real discard. If nobody takes it, it slides under the discard pile at the next flip. The suit cards removed after a score also go to the bottom of the discard pile.
+The signal card stays on its own spot, between the draw pile and the discard, so the next player can choose it or the real discard. If nobody takes it, it slides under the discard pile at the next flip. The suit cards removed after a score also go to the bottom of the discard pile.
 
 ## 6. Attacks and defence
 

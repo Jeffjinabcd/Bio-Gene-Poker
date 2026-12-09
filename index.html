@@ -555,8 +555,8 @@ function centerHTML(){
   return `<div class="cc"><div class="cmain">
   <div class="piles">
     <div class="pile">${G.deck.length?backHTML(drawing||(flip&&!mustFlip())?'hot':'','id="pDeck" aria-label="Draw pile"'+(drawing||flip?' data-drag="deck"':'')):'<div class="pc empty" id="pDeck"></div>'}<span>${flip&&!mustFlip()?'Drag to flip the signal':'Draw pile · '+G.deck.length}</span></div>
-    <div class="pile" data-drop="discard">${top?cardHTML(top,drawing?'hot':'',null,'id="pDisc"'+(drawing?' data-drag="disc"':'')):'<div class="pc empty" id="pDisc"></div>'}<span>Discard · ${G.discard.length}</span></div>
     <div class="pile" data-drop="signal">${G.sig?cardHTML(G.sig,drawing?'hot':'',null,'id="pSig"'+(Date.now()<flyUntil?' data-fly="1"':'')+(drawing?' data-drag="sig"':'')):'<div class="pc empty"></div>'}<span>Signal${last?' · '+(G.sig?(last.suit?SYM[last.suit]+' on':'Quiet'):'taken'):''}</span></div>
+    <div class="pile" data-drop="discard">${top?cardHTML(top,drawing?'hot':'',null,'id="pDisc"'+(drawing?' data-drag="disc"':'')):'<div class="pc empty" id="pDisc"></div>'}<span>Discard · ${G.discard.length}</span></div>
   </div>
   <div class="sig"${last?` style="--bc:${G.banner.color}"`:''}>${last?`<b style="color:${G.banner.color}">${G.banner.title}</b><span class="what">${G.banner.text}</span>`:'<b>No moments yet</b><span>A signal card is flipped after every turn.</span>'}
     <span>Moments ${n} · Quiet ${quiet}${n?` (${Math.round(quiet/n*100)}%)`:''}</span></div>
