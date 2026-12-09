@@ -637,13 +637,15 @@ function payTag(i){
   else log(`${esc(p.name)} paid 1 of the 2 cards needed to remove the methyl tag.`);
   render();
 }
+/* a used J, and a 9 with the card it blocked, go to the bottom of the discard pile;
+   a Queen knocked off a gene is shuffled back into the draw pile */
 function attack(ti,i,kind,key){
   const p=cur(),t=G.p[ti],c=p.hand[i];
   p.hand.splice(i,1);G.plays--;sel=null;
-  if(t.g.ins){log(`${esc(t.name)}'s insulator (${cname(t.g.ins)}) blocked ${esc(p.name)}'s ${cname(c)} (${role(c).n}).`);G.discard.push(c,t.g.ins);t.g.ins=null;toast('Blocked by an insulator')}
+  if(t.g.ins){log(`${esc(t.name)}'s insulator (${cname(t.g.ins)}) blocked ${esc(p.name)}'s ${cname(c)} (${role(c).n}).`);G.discard.unshift(c,t.g.ins);t.g.ins=null;toast('Blocked by an insulator')}
   else if(kind==='meth'){t.g.meth=c;log(`${esc(p.name)} played the ★ Joker: the ${GENE[t.s].toLowerCase()} is methylated and silenced.`)}
-  else if(kind==='hdac'){log(`${esc(p.name)} used ${cname(c)} as HDAC: the ${GENE[t.s].toLowerCase()} lost its ${cname(t.g.chrom)} and closed up.`);G.discard.push(c,t.g.chrom);t.g.chrom=null}
-  else{log(`${esc(p.name)}'s ${cname(c)} repressor knocked ${cname(t.g[key])} off the ${GENE[t.s].toLowerCase()}.`);G.discard.push(c,t.g[key]);t.g[key]=null}
+  else if(kind==='hdac'){log(`${esc(p.name)} used ${cname(c)} as HDAC: the ${GENE[t.s].toLowerCase()} lost its ${cname(t.g.chrom)} and closed up. The Queen was shuffled back into the draw pile.`);G.discard.unshift(c);G.deck.splice(Math.floor(Math.random()*(G.deck.length+1)),0,t.g.chrom);t.g.chrom=null}
+  else{log(`${esc(p.name)}'s ${cname(c)} repressor knocked ${cname(t.g[key])} off the ${GENE[t.s].toLowerCase()}.`);G.discard.unshift(c);G.discard.push(t.g[key]);t.g[key]=null}
   render();
 }
 /* carry out a drop that targets() allowed; el is the matched drop zone */
@@ -721,7 +723,7 @@ function rules(back){
   <p><b>Goal:</b> be the first gene to make 3 mRNA.</p>
   <p><b>Your gene turns on only if all of these are true:</b> a Q (acetylation) has opened its chromatin; a 10 (TFIID) and an A (Pol II) sit on its promoter; an Activator A (2–5) and an Activator B (6–8) <i>of your suit</i> sit on its enhancer; it is not methylated; and the signal card flipped is your suit. A K (Mediator) loops the DNA and doubles your mRNA.</p>
   <p><b>Your turn:</b> draw 1 card (the draw pile, the top discard, or the last signal card), play up to 2 cards, discard down to 5, then flip the signal. When you have nothing left that you can play, the signal flips by itself. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
-  <p><b>Attacks:</b> J = HDAC (remove a gene's acetylation) or repressor (knock off an activator). Joker = methylate a gene; its owner spends both plays and 2 cards to remove it. 9 = insulator, which blocks the next attack on your gene.</p>
+  <p><b>Attacks:</b> J = HDAC (remove a gene's acetylation; that Queen is shuffled back into the draw pile) or repressor (knock off an activator). A used J, and a 9 together with the card it blocked, go to the bottom of the discard pile. Joker = methylate a gene; its owner spends both plays and 2 cards to remove it. 9 = insulator, which blocks the next attack on your gene.</p>
   <p><b>Easy game</b> (chosen on the setup screen) changes six things: 1. every player starts with a Queen already on their board; 2. you may play any number of cards each turn instead of 2; 3. you can hold up to 10 cards instead of 5; 4. you may discard any card you do not want at any time on your turn; 5. it uses two decks (104 cards); 6. there are no Jokers. Everything else is the same: you draw 1 card a turn, every card does what it always does (a J can still remove your Queen), and the first to 3 mRNA wins.</p>
   <p><b>After a gene turns on,</b> its activators fall off. It has to be rebuilt before the next signal.</p>
   <p><b>How to move:</b> everything is done by dragging. Drag the draw pile, the top discard or the last signal card to your side to take it. Drag a card onto your gene to place it. Drag a J onto another gene's Q or activator, or a Joker onto another gene, to attack. Drag cards onto your own methylated gene to pay for removing the tag. Drag a card onto the discard pile to discard it. Drag the top of the draw pile onto the signal spot to flip the signal and end your turn. Tap a card to read what it does.</p>

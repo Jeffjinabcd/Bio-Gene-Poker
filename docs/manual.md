@@ -101,10 +101,12 @@ Each attack uses one of your plays.
 
 | Card | Drag it onto | Effect |
 |---|---|---|
-| **J** | an opponent's filled **Q** slot | Removes their Queen. Their board is locked until they place another Queen; their other cards stay. |
-| **J** | an opponent's filled **Act. A** or **Act. B** slot | Removes that one card. |
+| **J** | an opponent's filled **Q** slot | Removes their Queen, which is shuffled back into the draw pile. Their board is locked until they place another Queen; their other cards stay. |
+| **J** | an opponent's filled **Act. A** or **Act. B** slot | Removes that one card to the discard pile. |
 | **Joker ★** | an opponent's board | Silences them. They cannot score or build until they pay. |
-| **9** | your own board | Shield. The next J or Joker aimed at you is cancelled and both cards are discarded. One 9 at a time. |
+| **9** | your own board | Shield. The next J or Joker aimed at you is cancelled, and both cards go to the bottom of the discard pile. One 9 at a time. |
+
+A used J always goes to the bottom of the discard pile, so the next player cannot pick it straight back up.
 
 **Removing a Joker from yourself:** on one turn, drag 2 cards from your hand onto your own board. That uses both of your plays, so you need 2 plays and at least 2 cards. The Joker and both cards go to the discard pile.
 
