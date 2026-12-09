@@ -12,12 +12,31 @@ There are two views, chosen on the setup screen or with the **View** button in t
 
 | View | How the device sits | What happens |
 |---|---|---|
-| **Flat table** | The laptop or tablet lies flat and players sit around it | Seats are fixed. Each side is turned to face the player sitting there, and the centre turns to face whoever's turn it is. Turns go counter-clockwise. |
-| **Upright** | The screen stands up | Nothing is turned. The current player is always at the bottom. |
+| **Flat table** | The laptop or tablet lies flat and players sit around it | Each side is turned to face the player sitting there, and the centre turns to face whoever's turn it is. |
+| **Upright** | The screen stands up | Nothing is turned. Side seats run their gene parts and cards down the side. |
+
+Seats never move in either view, and turns go counter-clockwise. The seat of the player who has to act glows, and a glowing edge on the centre points at them.
 
 Everyone's hand is face up by default. Tick **Hide hands** on the setup screen to keep hands private: each hand then stays face down until its player taps it on their turn, and Upright view shows a "pass the device" screen between turns.
 
 You can play by tapping or by dragging: drag the draw pile or the top discard to your side to take it, drag a card onto your gene to place it, and drag a card onto the discard pile to discard it. Buttons, the log and the signal all name the exact card involved, such as Q♠ or J♦.
+
+## Colours
+
+Each part has one colour, shown on its card and on the slot it goes in.
+
+| Colour | Part | Why |
+|---|---|---|
+| Green | Q, HAT (acetylation) | Acetylated chromatin is open and active |
+| Blue | 10, general transcription factors | The basal machinery at the promoter |
+| Violet | A, RNA polymerase II | The enzyme that makes the mRNA |
+| Gold | K, Mediator | The bridge between enhancer and promoter |
+| Red | J, HDAC or repressor | Repression |
+| Teal | 9, insulator | A boundary element |
+| Grey | Joker, DNA methylation | Silenced DNA |
+| The suit's own colour | 2–8, activators | Each pathway has its own activators |
+
+The setup screen also offers five card backs, and the **Card back** button in the centre cycles through them.
 
 ## Rules in short
 
