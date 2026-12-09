@@ -316,8 +316,8 @@ const $=id=>document.getElementById(id);
 const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const stored=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let flat=stored('obd-view')!=='upright';
-/* easy game: hold up to 10 cards, play any number of cards each turn, discard whenever you like,
-   and two decks with no Jokers so the draw pile does not run dry */
+/* easy game: a free Queen on every board at the start, hold up to 10 cards, play any number of
+   cards each turn, discard whenever you like, and two decks with no Jokers so the pile does not run dry */
 let easy=stored('obd-level')==='easy';
 const LIM=()=>easy?10:5,PLAYS=()=>easy?Infinity:2;
 let showLog=stored('obd-log')==='on';
@@ -401,10 +401,12 @@ const hide=()=>{$('ov').hidden=true;$('ov').innerHTML=''};
 
 function start(names){
   G={deck:newDeck(),discard:[],p:names.map(n=>({name:n.name,s:n.s,hand:[],g:{},mrna:0,on:0})),turn:0,phase:'draw',plays:PLAYS(),moments:[],sig:null,log:[],over:false,revealed:false,banner:null};
+  /* easy game: everyone starts with their own suit's Queen already on the board */
+  if(easy)for(const p of G.p)p.g.chrom=G.deck.splice(G.deck.findIndex(c=>c.r===12&&c.s===p.s),1)[0];
   for(let k=0;k<5;k++)for(const p of G.p)p.hand.push(draw());
   G.discard.push(draw());
   scatter();
-  log(easy?'A new cell, easy game: play any number of cards, hold up to 10, two decks, no Jokers.':'A new cell. Every gene starts off.');
+  log(easy?'A new cell, easy game: everyone starts with a Queen, plays any number of cards and holds up to 10. Two decks, no Jokers.':'A new cell. Every gene starts off.');
   beginTurn();
 }
 function beginTurn(){
@@ -426,8 +428,8 @@ function setupScreen(){
     <label><input type="radio" name="view" value="upright" ${flat?'':'checked'}><b>Upright</b>Everything reads horizontally. Each player keeps their own side.</label>
   </div>
   <div class="modes" role="radiogroup" aria-label="Game">
-    <label><input type="radio" name="level" value="normal" ${easy?'':'checked'}><b>Normal game</b>Play up to 2 cards a turn, hold 5, Jokers in the deck.</label>
-    <label><input type="radio" name="level" value="easy" ${easy?'checked':''}><b>Easy game</b>Play any number of cards a turn, hold up to 10, two decks, no Jokers.</label>
+    <label><input type="radio" name="level" value="normal" ${easy?'':'checked'}><b>Normal game</b>Start with an empty board · play up to 2 cards a turn · hold 5 · one deck with 2 Jokers.</label>
+    <label><input type="radio" name="level" value="easy" ${easy?'checked':''}><b>Easy game</b>Free Queen on your board at the start · play any number of cards a turn · hold up to 10 · discard any time · two decks · no Jokers.</label>
   </div>
   <p style="font-size:14px;margin-bottom:0">Card back</p>
   <div class="backs" role="radiogroup" aria-label="Card back">${Object.keys(BACKS).map(b=>`<label class="bk-${b}"><input type="radio" name="back" value="${b}" ${b===back?'checked':''}><div class="pc back"></div>${BACKS[b]}</label>`).join('')}</div>
@@ -720,7 +722,7 @@ function rules(back){
   <p><b>Your gene turns on only if all of these are true:</b> a Q (acetylation) has opened its chromatin; a 10 (TFIID) and an A (Pol II) sit on its promoter; an Activator A (2–5) and an Activator B (6–8) <i>of your suit</i> sit on its enhancer; it is not methylated; and the signal card flipped is your suit. A K (Mediator) loops the DNA and doubles your mRNA.</p>
   <p><b>Your turn:</b> draw 1 card (the draw pile, the top discard, or the last signal card), play up to 2 cards, discard down to 5, then flip the signal. When you have nothing left that you can play, the signal flips by itself. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
   <p><b>Attacks:</b> J = HDAC (remove a gene's acetylation) or repressor (knock off an activator). Joker = methylate a gene; its owner spends both plays and 2 cards to remove it. 9 = insulator, which blocks the next attack on your gene.</p>
-  <p><b>Easy game:</b> chosen on the setup screen. You may play any number of cards each turn. You can hold up to 10 cards and may discard any you do not want. It uses two decks with no Jokers. Every card works the same.</p>
+  <p><b>Easy game</b> (chosen on the setup screen) changes six things: 1. every player starts with a Queen already on their board; 2. you may play any number of cards each turn instead of 2; 3. you can hold up to 10 cards instead of 5; 4. you may discard any card you do not want at any time on your turn; 5. it uses two decks (104 cards); 6. there are no Jokers. Everything else is the same: you draw 1 card a turn, every card does what it always does (a J can still remove your Queen), and the first to 3 mRNA wins.</p>
   <p><b>After a gene turns on,</b> its activators fall off. It has to be rebuilt before the next signal.</p>
   <p><b>How to move:</b> everything is done by dragging. Drag the draw pile, the top discard or the last signal card to your side to take it. Drag a card onto your gene to place it. Drag a J onto another gene's Q or activator, or a Joker onto another gene, to attack. Drag cards onto your own methylated gene to pay for removing the tag. Drag a card onto the discard pile to discard it. Drag the top of the draw pile onto the signal spot to flip the signal and end your turn. Tap a card to read what it does.</p>
   <p><b>Controls:</b> the buttons along the bottom never turn. Show log opens the list of everything that has happened. To start a new game, hold the New game button for 4 seconds.</p>

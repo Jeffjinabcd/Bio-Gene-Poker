@@ -21,7 +21,7 @@ There are two views, chosen on the setup screen or with the **View** button in t
 
 Seats never move in either view, and turns go counter-clockwise. The seat of the player who has to act glows, and a glowing edge on the centre points at them.
 
-The setup screen offers a **Normal game** and an **Easy game**. In the easy game you may play any number of cards each turn, hold up to 10 cards, and discard any you do not want. It uses two decks with no Jokers so the draw pile does not run dry; every card works the same otherwise.
+The setup screen offers a **Normal game** and an **Easy game**. In the easy game every player starts with a Queen already on their board, and you may play any number of cards each turn, hold up to 10 cards, and discard any you do not want. It uses two decks with no Jokers so the draw pile does not run dry; every card works the same otherwise.
 
 Everyone's hand is face up by default. Tick **Hide hands** on the setup screen to keep hands private: each hand then stays face down until its player taps it on their turn, and Upright view shows a "pass the device" screen between turns.
 

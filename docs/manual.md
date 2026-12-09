@@ -131,6 +131,7 @@ Chosen on the setup screen. The bottom bar shows "· Easy".
 
 | | Normal | Easy |
 |---|---|---|
+| Start of the game | empty board | **a Queen of your suit already in slot Q** |
 | Plays per turn | up to 2 | any number |
 | Hand limit | 5 | 10 |
 | Discarding | only when over the limit | also any time you like, for free |
@@ -139,7 +140,7 @@ Chosen on the setup screen. The bottom bar shows "· Easy".
 | Drawing | 1 card | 1 card |
 | Target | 3 points | 3 points |
 
-Every card does the same thing in both games. Two decks are used so the draw pile does not run dry when nobody has to discard. Auto flip works the same way, using the 10-card limit.
+Every card does the same thing in both games, so a J can still remove your free Queen. Two decks are used so the draw pile does not run dry when nobody has to discard. Auto flip works the same way, using the 10-card limit.
 
 ## 9. The bottom bar
 
