@@ -89,6 +89,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-off
 /* ---------- playing cards ---------- */
 .pc{flex:none;position:relative;height:var(--ch);width:calc(var(--ch)*.7);font-size:calc(var(--ch)*.1);border-radius:.7em;background:var(--card);color:#222;border:1px solid #b9b2a4;box-shadow:0 1px 3px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2em;padding:.5em .35em 1.7em;transition:transform .12s}
 .pc[data-i]{cursor:pointer}
+.pc[data-drag]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.pc.ghost{position:fixed;z-index:50;margin:0;pointer-events:none;transition:none;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1.06);box-shadow:0 14px 28px #000a}
+.pc.lifting{opacity:.3}
+.dropok{outline:3px dashed var(--gold);outline-offset:3px;border-radius:10px;background:#f2c94c1f}
+body.dragging,body.dragging *{cursor:grabbing!important}
 .pc .ix{position:absolute;top:.35em;left:.4em;display:flex;flex-direction:column;align-items:center;line-height:1;font-family:Rubik,system-ui,sans-serif;font-weight:700;font-size:1.45em}
 .pc .ix i{font-style:normal;font-size:.9em}
 .pc .ix.br{top:auto;left:auto;bottom:.35em;right:.4em;transform:rotate(180deg)}
@@ -222,7 +227,7 @@ const cname=c=>c.j?'Joker':rname(c.r)+SYM[c.s];
 const cardHTML=(c,cls='',idx)=>{
   const ro=role(c);
   const ix=c.j?'<b>★</b>':`<b>${rname(c.r)}</b><i>${SYM[c.s]}</i>`;
-  return `<div class="pc ${isRed(c)?'red':''} ${cls}" ${idx!=null?`data-i="${idx}" role="button" tabindex="0" aria-label="${cname(c)}, ${ro.n}"`:''} style="--pc:${c.j?'#555':`var(--${c.s})`}"><span class="ix">${ix}</span><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[ro.k]}</svg><span class="nm">${ro.n}</span><span class="ix br" aria-hidden="true">${ix}</span></div>`;
+  return `<div class="pc ${isRed(c)?'red':''} ${cls}" ${idx!=null?`data-i="${idx}" data-drag="hand" role="button" tabindex="0" aria-label="${cname(c)}, ${ro.n}"`:''} style="--pc:${c.j?'#555':`var(--${c.s})`}"><span class="ix">${ix}</span><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[ro.k]}</svg><span class="nm">${ro.n}</span><span class="ix br" aria-hidden="true">${ix}</span></div>`;
 };
 const backHTML=(cls='',attr='')=>`<div class="pc back ${cls}" ${attr}></div>`;
 
@@ -306,6 +311,7 @@ function render(){
     el.hidden=false;
     el.className='seat'+(me?' me':'')+(G.flip&&G.moments.length&&G.moments[G.moments.length-1].res[i]==='on'?' fired':'')+(tgt?' target':'')+(flat&&ANG[pos]?' r'+ANG[pos]:'');
     el.style.setProperty('--gc',col(p.s));
+    if(me)el.dataset.drop='me';else delete el.dataset.drop;
     if(tgt){el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Target the '+GENE[p.s]);el.onclick=()=>attack(i);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();attack(i)}}}
     else{el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('aria-label');el.onclick=el.onkeydown=null}
     el.firstElementChild.innerHTML=seatHTML(p,i,me,ui);
@@ -320,13 +326,13 @@ function slot(c,label,hint,cls=''){
 }
 function seatHTML(p,i,me,ui){
   const g=p.g;
-  const st=g.meth?'Silenced by methylation':!g.chrom?'Chromatin closed: off':ready(p)?'Ready, waiting for '+SIG[p.s].toLowerCase():'Off: still being built';
+  const st=g.meth?'Silenced by methylation':!g.chrom?'Chromatin closed: off':ready(p)?`Ready: waiting for ${SIG[p.s].toLowerCase()} (${SYM[p.s]} 9–K or A)`:'Off: still being built';
   const face=G.over||open||(me&&G.revealed);
   const tap=!open&&me&&!G.revealed&&!G.flip;
   const hand=p.hand.map((c,k)=>`<div class="cw">${face?cardHTML(c,me&&sel.includes(k)?'sel':'',me?k:null):backHTML()}</div>`).join('')+(tap?'<button class="tap" id="reveal">Tap to show your hand</button>':'');
   return `<div class="sc">
   <div class="shead"><span class="gn">${SYM[p.s]} ${GENE[p.s]}</span><span class="pn">${esc(p.name)}</span><span class="mrna" aria-label="${p.mrna} of 3 mRNA">${'●'.repeat(Math.min(3,p.mrna))}${'○'.repeat(Math.max(0,3-p.mrna))} mRNA</span><span class="flag">${st}${g.ins?' · insulated (9'+SYM[g.ins.s]+')':''}</span>${me&&!G.flip?'<span class="phase">Your turn</span>':''}</div>
-  <div class="gene ${g.chrom?'':'closed'}">${slot(g.chrom,'Open','Q','chrom')}${slot(g.gtf,'TFIID','10')}${slot(g.pol,'Pol II','A')}${slot(g.actA,'Act. A',SYM[p.s]+'2–5')}${slot(g.actB,'Act. B',SYM[p.s]+'6–8')}${slot(g.med,'Mediator','K')}${g.meth?'<div class="meth"><span>CH3 methylated</span></div>':''}</div>
+  <div class="gene ${g.chrom?'':'closed'}" ${me?'data-drop="gene"':''}>${slot(g.chrom,'Open','Q','chrom')}${slot(g.gtf,'TFIID','10')}${slot(g.pol,'Pol II','A')}${slot(g.actA,'Act. A',SYM[p.s]+'2–5')}${slot(g.actB,'Act. B',SYM[p.s]+'6–8')}${slot(g.med,'Mediator','K')}${g.meth?'<div class="meth"><span>★ Joker: methylated</span></div>':''}</div>
   <div class="hand ${tap?'down':''}" ${tap?'id="handDown"':''} aria-label="${p.hand.length} cards in hand">${hand}</div></div>`;
 }
 function validTarget(m,p){
@@ -345,22 +351,22 @@ function turnUI(){
   if(G.phase==='draw'){
     const top=G.discard[G.discard.length-1];
     acts=`<button class="pri" id="dDeck">Draw from pile</button><button id="dDisc" ${top?'':'disabled'}>Take discard${top?': '+cname(top):''}</button>`;
-    info='Draw from the pile or take the top discard. You can also tap the piles here.';
+    info=`Draw from the pile${top?` or take ${cname(top)} from the discard`:''}. Tap a pile, or drag it to your side.`;
   }else if(G.phase==='play'){
-    if(mode&&mode.kind==='demeth'){ph='Pick 2 cards to discard';acts=`<button class="pri" id="dmOk" ${sel.length===2?'':'disabled'}>Discard these 2</button><button id="cancel">Cancel</button>`;info='Removing methylation costs 2 cards and both of your plays.'}
-    else if(mode&&mode.target){ph='Tap a highlighted gene';acts=`<button id="cancel">Cancel</button>`;info='Tap one of the highlighted genes to target it.'}
+    if(mode&&mode.kind==='demeth'){ph='Pick 2 cards to discard';acts=`<button class="pri" id="dmOk" ${sel.length===2?'':'disabled'}>${sel.length?'Discard '+sel.map(i=>cname(p.hand[i])).join(' + '):'Discard these 2'}</button><button id="cancel">Cancel</button>`;info='Removing methylation costs 2 cards and both of your plays.'}
+    else if(mode&&mode.target){const tc=p.hand[mode.idx];ph=`${cname(tc)}: tap a highlighted gene`;acts=`<button id="cancel">Cancel</button>`;info=`<b>${cname(tc)} · ${role(tc).n}.</b> Tap one of the highlighted genes to target it.`}
     else{
       const c=sel.length===1?p.hand[sel[0]]:null;
       if(c){acts+=cardActions(c,p);const r=role(c);info=`<b>${cname(c)} · ${r.n}.</b> ${r.t}`;
         if(!c.j&&c.r>=2&&c.r<=8&&c.s!==p.s)info+=' <b>This activator belongs to another gene.</b> Discard it or hold it.';
         else{const w=whyNot(c,p);if(w)info+=` <b>${w}</b>`}}
-      else info='Tap a card to see what it does and where it can go.';
+      else info='Tap a card to see what it does and where it can go. You can also drag a card onto your gene.';
       if(p.g.meth&&G.plays===2) acts+=`<button id="demeth">Remove methylation (discard 2)</button>`;
       acts+=`<button class="pri" id="endPlay">Done playing</button>`;
     }
   }else if(G.phase==='discard'){
-    acts=`<button class="pri" id="disc" ${sel.length===1?'':'disabled'}>Discard selected</button>`;
-    info='Tap a card, then discard it.';
+    acts=`<button class="pri" id="disc" ${sel.length===1?'':'disabled'}>${sel.length===1?'Discard '+cname(p.hand[sel[0]]):'Discard a card'}</button>`;
+    info='Tap a card and press Discard, or drag a card onto the discard pile.';
   }
   return {ph,acts,info};
 }
@@ -379,16 +385,16 @@ function cardActions(c,p){
   if(G.plays<1)return '';
   const g=p.g,r=c.r,can=k=>!g.meth&&!g[k]&&(k==='chrom'||g.chrom);
   const others=G.p.filter((_,i)=>i!==G.turn);
-  const b=(a,t,ok)=>`<button data-act="${a}" ${ok?'':'disabled'}>${t}</button>`;
-  if(c.j) return b('meth','Methylate another gene',others.some(o=>!o.g.meth));
-  if(r===12) return b('place:chrom','Place: open my chromatin',can('chrom'));
-  if(r===10) return b('place:gtf','Place on my promoter',can('gtf'));
-  if(r===1) return b('place:pol','Place on my promoter',can('pol'));
-  if(r===13) return b('place:med','Place: loop my enhancer',can('med'));
-  if(r===9) return b('place:ins','Insulate my gene',!g.ins);
-  if(r===11) return b('hdac','HDAC: close a gene',others.some(o=>o.g.chrom))+b('rep','Repressor: remove activator',others.some(o=>o.g.actA||o.g.actB));
+  const b=(a,t,ok)=>`<button data-act="${a}" ${ok?'':'disabled'}>${t}</button>`,cn=cname(c);
+  if(c.j) return b('meth','★ Joker: methylate another gene',others.some(o=>!o.g.meth));
+  if(r===12) return b('place:chrom',`Place ${cn}: open my chromatin`,can('chrom'));
+  if(r===10) return b('place:gtf',`Place ${cn} on my promoter`,can('gtf'));
+  if(r===1) return b('place:pol',`Place ${cn} on my promoter`,can('pol'));
+  if(r===13) return b('place:med',`Place ${cn}: loop my enhancer`,can('med'));
+  if(r===9) return b('place:ins',`Place ${cn}: insulate my gene`,!g.ins);
+  if(r===11) return b('hdac',`${cn} as HDAC: close a gene`,others.some(o=>o.g.chrom))+b('rep',`${cn} as repressor: remove an activator`,others.some(o=>o.g.actA||o.g.actB));
   if(c.s!==p.s) return '';
-  return b('place:'+(r<=5?'actA':'actB'),'Place on my enhancer',can(r<=5?'actA':'actB'));
+  return b('place:'+(r<=5?'actA':'actB'),`Place ${cn} on my enhancer`,can(r<=5?'actA':'actB'));
 }
 function centerHTML(ui){
   const head=`<div class="chead"><h1>Off by Default</h1><div class="cbtn"><button id="viewBtn" title="Switch between flat table and upright">View: ${flat?'Flat table':'Upright'}</button><button id="fsBtn">Full screen</button><button id="rulesBtn">Rules</button><button id="newBtn">New game</button></div></div>`;
@@ -398,11 +404,11 @@ function centerHTML(ui){
   const hot=canDraw?'hot" role="button" tabindex="0':'';
   return `<div class="cc">${head}<div class="cmain">
   <div class="piles">
-    <div class="pile">${G.deck.length?backHTML(hot,'id="pDeck" aria-label="Draw pile"'):'<div class="pc empty"></div>'}<span>Draw · ${G.deck.length}</span></div>
-    <div class="pile">${top?cardHTML(top,canDraw?'hot':'').replace('<div ','<div id="pDisc" '+(canDraw?'role="button" tabindex="0" ':'')):'<div class="pc empty"></div>'}<span>Discard · ${G.discard.length}</span></div>
+    <div class="pile">${G.deck.length?backHTML(hot,'id="pDeck" aria-label="Draw pile"'+(canDraw?' data-drag="deck"':'')):'<div class="pc empty"></div>'}<span>Draw · ${G.deck.length}</span></div>
+    <div class="pile" data-drop="discard">${top?cardHTML(top,canDraw?'hot':'').replace('<div ','<div id="pDisc" '+(canDraw?'data-drag="disc" role="button" tabindex="0" ':'')):'<div class="pc empty"></div>'}<span>Discard · ${G.discard.length}</span></div>
     <div class="pile">${last?cardHTML(last.card):'<div class="pc empty"></div>'}<span>Last signal</span></div>
   </div>
-  <div class="sig">${last?(last.suit?`<b style="color:${col(last.suit)}">${SIG[last.suit]}</b><span>Only the ${GENE[last.suit].toLowerCase()} can respond.</span>`:`<b>Quiet</b><span>No signal. Every gene stays off.</span>`):'<b>No moments yet</b><span>A signal card is flipped after every turn.</span>'}
+  <div class="sig">${last?(last.suit?`<b style="color:${col(last.suit)}">${cname(last.card)} · ${SIG[last.suit]}</b><span>Only the ${GENE[last.suit].toLowerCase()} can respond.</span>`:`<b>${cname(last.card)} · Quiet</b><span>No signal. Every gene stays off.</span>`):'<b>No moments yet</b><span>A signal card is flipped after every turn.</span>'}
     <div style="font-size:.88em;color:var(--mute);margin-top:2px">Moments ${n} · Quiet ${quiet}${n?` (${Math.round(quiet/n*100)}%)`:''}</div></div>
   <div class="turn" style="--gc:${col(cur().s)}">${G.over?`<h2>Game over</h2><div class="info"><b>${esc(G.winner.name)} wins.</b> The ${GENE[G.winner.s].toLowerCase()} made 3 mRNA. All hands are now face up.</div><div class="acts"><button class="pri" id="res">Show results</button><button id="again2">Play again</button></div>`:`<h2>${SYM[cur().s]} ${esc(cur().name)}<small>${ui.ph}</small></h2><div class="info">${ui.info}</div><div class="acts">${ui.acts}</div>`}</div>
   <div class="tlbox"><div class="tl">${G.p.map((p,i)=>`<div class="tlrow"><span style="color:${col(p.s)}">${SYM[p.s]} ${esc(p.name)}</span><div class="cells">${G.moments.map(m=>`<span class="cell ${m.res[i]}${m.suit?'':' q'}"></span>`).join('')}</div><span class="pct">${p.on}/${n} on${n?` · ${Math.round(p.on/n*100)}%`:''}</span></div>`).join('')}</div>
@@ -420,8 +426,7 @@ function bind(){
   if(!G||G.over)return;
   const p=cur();
   document.querySelectorAll('.seat.me .pc[data-i]').forEach(el=>{const f=()=>pick(+el.dataset.i);el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
-  const dDeck=()=>{const c=draw();if(c)p.hand.push(c);log(`${esc(p.name)} drew from the pile.`);G.phase='play';render()};
-  const dDisc=()=>{p.hand.push(G.discard.pop());log(`${esc(p.name)} took the discard.`);G.phase='play';render()};
+  const dDeck=takeDeck,dDisc=takeDisc;
   on('reveal',e=>{if(e&&e.stopPropagation)e.stopPropagation();G.revealed=true;render()});
   on('handDown',()=>{G.revealed=true;render()});
   on('dDeck',dDeck);on('dDisc',dDisc);
@@ -430,7 +435,7 @@ function bind(){
   on('cancel',()=>{mode=null;sel=[];render()});
   on('demeth',()=>{mode={kind:'demeth'};sel=[];render()});
   on('dmOk',()=>{discardIdx(p,sel);p.g.meth=null;G.plays=0;log(`${esc(p.name)} removed the methyl tag (demethylation took 2 cards).`);mode=null;sel=[];endPlay()});
-  on('disc',()=>{discardIdx(p,sel);sel=[];if(p.hand.length<=5)signal();else render()});
+  on('disc',()=>discardOne(sel[0]));
   document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>doAct(b.dataset.act));
 }
 
@@ -441,19 +446,30 @@ function pick(i){
   else{mode=null;sel=sel[0]===i?[]:[i]}
   render();
 }
-function discardIdx(p,idx){[...idx].sort((a,b)=>b-a).forEach(i=>G.discard.push(p.hand.splice(i,1)[0]))}
+function takeDeck(){const p=cur(),c=draw();if(c)p.hand.push(c);log(`${esc(p.name)} drew ${c&&open?cname(c):'a card'} from the pile.`);G.phase='play';render()}
+function takeDisc(){const p=cur(),c=G.discard.pop();if(!c)return;p.hand.push(c);log(`${esc(p.name)} took ${cname(c)} from the discard.`);G.phase='play';render()}
+function discardOne(i){const p=cur();discardIdx(p,[i]);sel=[];if(p.hand.length<=5)signal();else render()}
+function discardIdx(p,idx){log(`${esc(p.name)} discarded ${idx.map(i=>cname(p.hand[i])).join(' and ')}.`);[...idx].sort((a,b)=>b-a).forEach(i=>G.discard.push(p.hand.splice(i,1)[0]))}
+/* which slot of p's gene card c can go on right now, or null */
+function placeKey(c,p){
+  if(c.j||c.r===11||whyNot(c,p))return null;
+  const r=c.r;
+  if(r===9)return 'ins';
+  if(r>=2&&r<=8&&c.s!==p.s)return null;
+  return r===12?'chrom':r===10?'gtf':r===1?'pol':r===13?'med':r<=5?'actA':'actB';
+}
 function doAct(a){
   const p=cur(),i=sel[0],c=p.hand[i];
-  if(a.startsWith('place:')){const k=a.slice(6);p.g[k]=c;p.hand.splice(i,1);G.plays--;log(`${esc(p.name)} placed ${role(c).n}.`);sel=[];if(G.plays<1)endPlay();else render();return}
+  if(a.startsWith('place:')){const k=a.slice(6);p.g[k]=c;p.hand.splice(i,1);G.plays--;log(`${esc(p.name)} placed ${cname(c)} (${role(c).n}).`);sel=[];if(G.plays<1)endPlay();else render();return}
   mode={kind:a,target:true,idx:i};render();
 }
 function attack(ti){
   const p=cur(),t=G.p[ti],c=p.hand[mode.idx],k=mode.kind;
   p.hand.splice(mode.idx,1);G.plays--;
-  if(t.g.ins){G.discard.push(c,t.g.ins);t.g.ins=null;log(`${esc(t.name)}'s insulator blocked ${esc(p.name)}'s ${role(c).n}.`);toast('Blocked by an insulator')}
-  else if(k==='meth'){t.g.meth=c;log(`${esc(p.name)} methylated the ${GENE[t.s].toLowerCase()}. It is silenced.`)}
-  else if(k==='hdac'){G.discard.push(c,t.g.chrom);t.g.chrom=null;log(`${esc(p.name)} used HDAC: the ${GENE[t.s].toLowerCase()} lost its acetylation and closed up.`)}
-  else{const s=t.g.actB?'actB':'actA';G.discard.push(c,t.g[s]);t.g[s]=null;log(`${esc(p.name)}'s repressor knocked an activator off the ${GENE[t.s].toLowerCase()}.`)}
+  if(t.g.ins){log(`${esc(t.name)}'s insulator (${cname(t.g.ins)}) blocked ${esc(p.name)}'s ${cname(c)} (${role(c).n}).`);G.discard.push(c,t.g.ins);t.g.ins=null;toast('Blocked by an insulator')}
+  else if(k==='meth'){t.g.meth=c;log(`${esc(p.name)} played the ★ Joker: the ${GENE[t.s].toLowerCase()} is methylated and silenced.`)}
+  else if(k==='hdac'){log(`${esc(p.name)} used ${cname(c)} as HDAC: the ${GENE[t.s].toLowerCase()} lost its ${cname(t.g.chrom)} and closed up.`);G.discard.push(c,t.g.chrom);t.g.chrom=null}
+  else{const s=t.g.actB?'actB':'actA';log(`${esc(p.name)}'s ${cname(c)} repressor knocked ${cname(t.g[s])} off the ${GENE[t.s].toLowerCase()}.`);G.discard.push(c,t.g[s]);t.g[s]=null}
   mode=null;sel=[];if(G.plays<1)endPlay();else render();
 }
 function endPlay(){mode=null;sel=[];if(cur().hand.length>5){G.phase='discard';render()}else signal()}
@@ -464,10 +480,11 @@ function signal(){
   const suit=!c.j&&(c.r>=9||c.r===1)?c.s:null;
   const res=G.p.map(p=>{
     if(!suit||p.s!==suit)return '';
-    if(ready(p)){const m=p.g.med?2:1;p.mrna+=m;p.on++;G.discard.push(p.g.actA,p.g.actB);p.g.actA=p.g.actB=null;log(`<b>${SIG[suit]}! The ${GENE[p.s].toLowerCase()} was transcribed: +${m} mRNA.</b> Its activators fell off.`);return 'on'}
-    log(`${SIG[suit]} arrived, but the ${GENE[p.s].toLowerCase()} wasn't ready. Missed it.`);return 'miss';
+    if(ready(p)){const m=p.g.med?2:1;p.mrna+=m;p.on++;log(`<b>${cname(c)} flipped: ${SIG[suit]}! The ${GENE[p.s].toLowerCase()} was transcribed: +${m} mRNA.</b> Its activators (${cname(p.g.actA)}, ${cname(p.g.actB)}) fell off.`);G.discard.push(p.g.actA,p.g.actB);p.g.actA=p.g.actB=null;return 'on'}
+    log(`${cname(c)} flipped: ${SIG[suit].toLowerCase()} arrived, but the ${GENE[p.s].toLowerCase()} wasn't ready. Missed it.`);return 'miss';
   });
-  if(!suit)log('Signal flip: Quiet. Every gene stays off.');
+  if(!suit)log(`${cname(c)} flipped: Quiet. Every gene stays off.`);
+  else if(!res.some(Boolean))log(`${cname(c)} flipped: ${SIG[suit].toLowerCase()}, but no ${GENE[suit].toLowerCase()} is in play.`);
   G.discard.push(c);
   G.moments.push({card:c,suit,res});
   G.revealed=false;G.flip=true;
@@ -478,7 +495,7 @@ function signal(){
 }
 function showFlip(c,suit,hit,next){
   show(`<div class="box" style="text-align:center"><p>Signal flip, moment ${G.moments.length}</p><div class="flipcard">${cardHTML(c)}</div>
-  <h2 style="color:${suit?col(suit):'var(--mute)'}">${suit?SIG[suit]:'Quiet'}</h2><p>${suit?(hit?'A gene turned on. Its activators fell off, so it is off again.':`Only the ${GENE[suit].toLowerCase()} can respond, and it was not ready (or not in play).`):'No signal this moment. Every gene stays off, even the ready ones.'}</p><button class="pri" id="nx">Next player</button></div>`,{dim:flat,turn:true});
+  <h2 style="color:${suit?col(suit):'var(--mute)'}">${cname(c)} · ${suit?SIG[suit]:'Quiet'}</h2><p>${suit?(hit?'A gene turned on. Its activators fell off, so it is off again.':`Only the ${GENE[suit].toLowerCase()} can respond, and it was not ready (or not in play).`):'No signal this moment. Every gene stays off, even the ready ones.'}</p><button class="pri" id="nx">Next player</button></div>`,{dim:flat,turn:true});
   $('nx').onclick=next;$('nx').focus();
 }
 function endScreen(w){
@@ -497,11 +514,68 @@ function rules(back){
   <p><b>Your turn:</b> draw 1 card (pile or discard), play up to 2 cards, discard down to 5. Then a signal card is flipped. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
   <p><b>Attacks:</b> J = HDAC (remove a gene's acetylation) or repressor (knock off an activator). Joker = methylate a gene; its owner spends both plays and 2 cards to remove it. 9 = insulator, which blocks the next attack on your gene.</p>
   <p><b>After a gene turns on,</b> its activators fall off. It has to be rebuilt before the next signal.</p>
+  <p><b>Dragging:</b> you can drag the draw pile or the top discard to your side to take it, drag a card onto your gene to place it, and drag a card onto the discard pile to discard it. Tapping and the buttons still work.</p>
   <p><b>Views:</b> in Flat table the laptop lies flat and each side faces its player; turns go counter-clockwise. In Upright everything reads horizontally and the current player is at the bottom. Hands are face up unless you tick Hide hands at setup.</p>
   <div class="acts"><button class="pri" id="cl">Close</button></div></div>`,{dim:!!G&&!back,turn:!back});
   $('cl').onclick=()=>{if(back)back();else if(!G)setupScreen();else hide()};
 }
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode){mode=null;sel=[];render()}});
+
+let drag=null,justDragged=false;
+function markDrops(d){
+  const p=cur(),add=q=>document.querySelectorAll(q).forEach(x=>x.classList.add('dropok'));
+  if(d.kind!=='hand'){add('.seat.me .hand');return}
+  if(G.phase==='discard'||(mode&&mode.kind==='demeth'))add('[data-drop=discard]');
+  else if(G.phase==='play'&&!mode&&G.plays>0&&placeKey(p.hand[d.i],p))add('.seat.me .gene');
+}
+function dropOn(d,zone){
+  const p=cur();
+  if(d.kind!=='hand'){
+    if((zone==='me'||zone==='gene')&&G.revealed&&G.phase==='draw')(d.kind==='deck'?takeDeck:takeDisc)();
+    return;
+  }
+  if(zone==='discard'){
+    if(G.phase==='discard')discardOne(d.i);
+    else if(mode&&mode.kind==='demeth'){if(!sel.includes(d.i))pick(d.i)}
+    else toast('You discard at the end of your turn. Press Done playing first.');
+  }else if(zone==='gene'&&G.phase==='play'&&!mode){
+    const k=G.plays>0&&placeKey(p.hand[d.i],p);
+    sel=[d.i];
+    if(k)doAct('place:'+k);else render();   // if it cannot go there, the centre says why
+  }
+}
+document.addEventListener('pointerdown',e=>{
+  if(!G||G.over||e.button>0)return;
+  const el=e.target.closest('[data-drag]');
+  if(!el||el.closest('.overlay'))return;
+  drag={el,kind:el.dataset.drag,i:el.dataset.i!=null?+el.dataset.i:null,x:e.clientX,y:e.clientY,ghost:null};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.ghost){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+    const g=drag.el.cloneNode(true);
+    g.removeAttribute('id');g.classList.remove('sel','hot');g.classList.add('ghost');
+    g.style.setProperty('--ch',drag.el.offsetHeight+'px');g.style.setProperty('--r',facing()+'deg');
+    document.body.appendChild(g);drag.ghost=g;
+    drag.el.classList.add('lifting');document.body.classList.add('dragging');markDrops(drag);
+  }
+  drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+});
+const endDrag=e=>{
+  const d=drag;drag=null;
+  if(!d||!d.ghost)return;
+  d.ghost.remove();d.el.classList.remove('lifting');document.body.classList.remove('dragging');
+  document.querySelectorAll('.dropok').forEach(x=>x.classList.remove('dropok'));
+  justDragged=true;setTimeout(()=>justDragged=false,0);
+  if(e.type==='pointercancel')return;
+  const t=document.elementFromPoint(e.clientX,e.clientY),z=t&&t.closest('[data-drop]');
+  if(z)dropOn(d,z.dataset.drop);
+};
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+/* the click that follows a drag must not also select the card */
+document.addEventListener('click',e=>{if(justDragged){e.stopPropagation();e.preventDefault()}},true);
 render();
 setupScreen();
 }

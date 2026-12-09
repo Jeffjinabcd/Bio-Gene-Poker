@@ -17,6 +17,8 @@ There are two views, chosen on the setup screen or with the **View** button in t
 
 Everyone's hand is face up by default. Tick **Hide hands** on the setup screen to keep hands private: each hand then stays face down until its player taps it on their turn, and Upright view shows a "pass the device" screen between turns.
 
+You can play by tapping or by dragging: drag the draw pile or the top discard to your side to take it, drag a card onto your gene to place it, and drag a card onto the discard pile to discard it. Buttons, the log and the signal all name the exact card involved, such as Q♠ or J♦.
+
 ## Rules in short
 
 - **Goal:** be the first gene to make 3 mRNA.
