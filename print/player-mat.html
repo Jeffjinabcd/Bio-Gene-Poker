@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Off by Default: player mat</title>
+<style>
+/* One US Letter page, landscape, black and white. Print at 100% ("Actual size").
+   Every slot is exactly one poker card: 2.5 in x 3.5 in.
+   Page 11 x 8.5 in, 0.25 in margins -> 10.5 x 8 in:
+   rules strip 0.86 in + gap 0.07 in + two rows of 3.5 in with a 0.07 in gap. */
+@page{size:11in 8.5in;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff;color:#000}
+body{font:7.3pt/1.2 Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:11in;height:8.5in;padding:.25in;display:grid;grid-template-rows:.86in 3.5in 3.5in;row-gap:.07in;overflow:hidden}
+.strip{display:grid;grid-template-columns:1.75in 2.35in 3.05in 1fr;overflow:hidden;column-gap:.12in;border-bottom:1.2pt solid #000;padding-bottom:.03in;font-size:6.9pt;line-height:1.17}
+.strip h1{font-size:12pt;line-height:1;margin:0 0 2pt;letter-spacing:.02em}
+.strip h2{font-size:7.3pt;margin:0 0 1pt;text-transform:uppercase;letter-spacing:.04em}
+.strip p{margin:0}
+.strip .big{font-size:10pt;letter-spacing:.12em}
+.ruler{display:inline-block;width:1in;height:5pt;border:1pt solid #000;border-top:0;vertical-align:baseline;margin:0 3pt}
+.row{display:grid;grid-template-columns:repeat(4,2.5in);column-gap:calc(.5in/3)}
+.slot{font-size:8pt;line-height:1.2;width:2.5in;height:3.5in;border:1.2pt dashed #000;border-radius:.12in;padding:.07in .09in .06in;display:flex;flex-direction:column;overflow:hidden}
+.slot.opp{border-style:solid;border-width:2pt}
+.top{display:flex;align-items:center;gap:.08in;border-bottom:.8pt solid #000;padding-bottom:.04in;margin-bottom:.045in}
+.num{flex:none;width:.3in;height:.3in;border:1.4pt solid #000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11pt}
+.rank{flex:none;font:700 23pt/1 Georgia,"Times New Roman",serif;min-width:.42in;text-align:center}
+.rank.small{font-size:13pt;line-height:1.05}
+.name{font-weight:700;font-size:8.6pt;line-height:1.1;text-transform:uppercase;letter-spacing:.02em}
+.name small{display:block;font-weight:400;font-size:7pt;text-transform:none;letter-spacing:0}
+.tag{margin-left:auto;flex:none;border:1pt solid #000;padding:1pt 3pt;font-weight:700;font-size:6.3pt;letter-spacing:.05em}
+.tag.inv{background:#000;color:#fff}
+dl{margin:0}
+dt{font-weight:700;font-size:6.8pt;letter-spacing:.06em;margin-top:.05in}
+dd{margin:0}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{padding-left:10pt;text-indent:-10pt}
+.chk li::before{content:"\25A1";display:inline-block;width:10pt;text-indent:0;font-size:8pt;line-height:1}
+.bio{margin-top:auto;border-top:.6pt solid #000;padding-top:.03in;font-style:italic;font-size:7.2pt;line-height:1.15}
+b{font-weight:700}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="strip">
+    <div>
+      <h1>OFF BY DEFAULT</h1>
+      <p><b>Player mat</b> · my suit: <span class="big">♠ ♥ ♦ ♣</span></p>
+      <p>mRNA: <span class="big">○ ○ ○</span> first to 3 wins</p>
+      <p>Print at 100%:<span class="ruler"></span>= 1 inch</p>
+    </div>
+    <div>
+      <h2>Setup and your turn</h2>
+      <p>52 cards + 2 Jokers. Deal 5 each. Rest face down = draw pile. Turn 1 card up = discard pile.</p>
+      <p><b>1 Draw</b> 1 card: draw pile or top of discard.</p>
+      <p><b>2 Play</b> up to 2 cards: onto this mat, or attack.</p>
+      <p><b>3 Discard</b> until you hold 5.</p>
+      <p><b>4 Flip</b> the top of the draw pile: the signal.</p>
+    </div>
+    <div>
+      <h2>The signal flip (how you score)</h2>
+      <p><b>2–8 or Joker:</b> quiet. Nothing happens.</p>
+      <p><b>9, 10, J, Q, K, A:</b> that card's suit is called. Its owner scores only if slots <b>1, 2, 3, 5, 6 are full and slot 8 is empty</b>: +1 mRNA, or +2 if slot 4 is full. Then they discard slots 5 and 6. Not ready = no score.</p>
+      <p>Any player's flip can score for you. The signal card then goes on the discard pile. Draw pile empty: shuffle the discards.</p>
+    </div>
+    <div>
+      <h2>Attacks: from hand onto another mat, 1 play each</h2>
+      <p><b>J on their slot 1:</b> discard the J and their Queen.</p>
+      <p><b>J on their slot 5 or 6:</b> discard the J and that one card.</p>
+      <p><b>Joker:</b> place it on their slot 8 (only if slot 8 is empty).</p>
+      <p><b>If their slot 7 holds a 9:</b> the attack fails; discard your card and their 9.</p>
+      <p>A 2–8 of another suit is useless to you: hold it or discard it.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="slot">
+      <div class="top"><span class="num">1</span><span class="rank">Q</span><span class="name">Queen<small>HAT · opens chromatin</small></span><span class="tag inv">FIRST</span></div>
+      <dl>
+        <dt>CARD ALLOWED</dt><dd>Any Queen, any suit.</dd>
+        <dt>CHECK BEFORE PLACING</dt><dd><ul class="chk"><li>This slot is empty.</li><li>Slot 8 is empty (no Joker).</li></ul></dd>
+        <dt>WHAT IT DOES</dt><dd>Unlocks the mat. Slots 2 to 6 may only be filled while a Queen lies here. Needed to score.</dd>
+        <dt>LEAVES WHEN</dt><dd>An opponent plays a J on it. Cards in slots 2 to 6 stay, but you cannot add to them and you cannot score until a new Queen is here.</dd>
+      </dl>
+      <p class="bio">Biology: histone acetylation (HAT) loosens chromatin so proteins can reach the DNA. Closed chromatin cannot be transcribed.</p>
+    </div>
+    <div class="slot">
+      <div class="top"><span class="num">2</span><span class="rank">10</span><span class="name">Ten<small>TFIID · promoter</small></span><span class="tag">NEEDED</span></div>
+      <dl>
+        <dt>CARD ALLOWED</dt><dd>Any 10, any suit.</dd>
+        <dt>CHECK BEFORE PLACING</dt><dd><ul class="chk"><li>This slot is empty.</li><li>A Queen is in slot 1.</li><li>Slot 8 is empty (no Joker).</li></ul></dd>
+        <dt>WHAT IT DOES</dt><dd>Half of the promoter pair. You cannot score without it.</dd>
+        <dt>LEAVES WHEN</dt><dd>Never. It stays for the whole game, even after you score.</dd>
+      </dl>
+      <p class="bio">Biology: general transcription factors (TFIID) bind the TATA box and mark where transcription starts.</p>
+    </div>
+    <div class="slot">
+      <div class="top"><span class="num">3</span><span class="rank">A</span><span class="name">Ace<small>RNA polymerase II</small></span><span class="tag">NEEDED</span></div>
+      <dl>
+        <dt>CARD ALLOWED</dt><dd>Any Ace, any suit.</dd>
+        <dt>CHECK BEFORE PLACING</dt><dd><ul class="chk"><li>This slot is empty.</li><li>A Queen is in slot 1.</li><li>Slot 8 is empty (no Joker).</li></ul></dd>
+        <dt>WHAT IT DOES</dt><dd>Other half of the promoter pair. You cannot score without it.</dd>
+        <dt>LEAVES WHEN</dt><dd>Never. It stays for the whole game, even after you score.</dd>
+      </dl>
+      <p class="bio">Biology: RNA polymerase II is the enzyme that reads the gene and builds the mRNA.</p>
+    </div>
+    <div class="slot">
+      <div class="top"><span class="num">4</span><span class="rank">K</span><span class="name">King<small>Mediator</small></span><span class="tag">OPTIONAL</span></div>
+      <dl>
+        <dt>CARD ALLOWED</dt><dd>Any King, any suit.</dd>
+        <dt>CHECK BEFORE PLACING</dt><dd><ul class="chk"><li>This slot is empty.</li><li>A Queen is in slot 1.</li><li>Slot 8 is empty (no Joker).</li></ul></dd>
+        <dt>WHAT IT DOES</dt><dd>Not needed to score. If it is here when you score, take <b>2 mRNA instead of 1</b>.</dd>
+        <dt>LEAVES WHEN</dt><dd>Never. It stays for the whole game, even after you score.</dd>
+      </dl>
+      <p class="bio">Biology: Mediator loops the DNA so the enhancer touches the promoter, which boosts transcription.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="slot">
+      <div class="top"><span class="num">5</span><span class="rank small">2 3<br>4 5</span><span class="name">Activator A<small>your suit only</small></span><span class="tag">NEEDED</span></div>
+      <dl>
+        <dt>CARD ALLOWED</dt><dd>A 2, 3, 4 or 5 <b>of your own suit</b>.</dd>
+        <dt>CHECK BEFORE PLACING</dt><dd><ul class="chk"><li>The card's suit is the suit circled on this mat.</li><li>This slot is empty.</li><li>A Queen is in slot 1.</li><li>Slot 8 is empty (no Joker).</li></ul></dd>
+        <dt>WHAT IT DOES</dt><dd>One of the two activators. You need both slot 5 and slot 6 to score.</dd>
+        <dt>LEAVES WHEN</dt><dd>Every time you score (discard it). Or when an opponent plays a J on it.</dd>
+      </dl>
+      <p class="bio">Biology: a specific transcription factor on the enhancer. A gene needs the right combination, not just one.</p>
+    </div>
+    <div class="slot">
+      <div class="top"><span class="num">6</span><span class="rank small">6 7<br>8</span><span class="name">Activator B<small>your suit only</small></span><span class="tag">NEEDED</span></div>
+      <dl>
+        <dt>CARD ALLOWED</dt><dd>A 6, 7 or 8 <b>of your own suit</b>.</dd>
+        <dt>CHECK BEFORE PLACING</dt><dd><ul class="chk"><li>The card's suit is the suit circled on this mat.</li><li>This slot is empty.</li><li>A Queen is in slot 1.</li><li>Slot 8 is empty (no Joker).</li></ul></dd>
+        <dt>WHAT IT DOES</dt><dd>The second activator. You need both slot 5 and slot 6 to score.</dd>
+        <dt>LEAVES WHEN</dt><dd>Every time you score (discard it). Or when an opponent plays a J on it.</dd>
+      </dl>
+      <p class="bio">Biology: the second specific transcription factor. After the gene fires, the activators fall off and it turns off again.</p>
+    </div>
+    <div class="slot">
+      <div class="top"><span class="num">7</span><span class="rank">9</span><span class="name">Nine<small>Insulator · shield</small></span><span class="tag">DEFENCE</span></div>
+      <dl>
+        <dt>CARD ALLOWED</dt><dd>Any 9, any suit.</dd>
+        <dt>CHECK BEFORE PLACING</dt><dd><ul class="chk"><li>This slot is empty (only one 9 at a time).</li><li>Slot 8 is empty (no Joker).</li><li>No Queen needed.</li></ul></dd>
+        <dt>WHAT IT DOES</dt><dd>Blocks the next J or Joker played on this mat. The attack has no effect.</dd>
+        <dt>LEAVES WHEN</dt><dd>It blocks an attack: discard this 9 together with the attacking card.</dd>
+      </dl>
+      <p class="bio">Biology: an insulator is a boundary on the DNA that keeps outside regulation away from this gene.</p>
+    </div>
+    <div class="slot opp">
+      <div class="top"><span class="num">8</span><span class="rank small">JO<br>KER</span><span class="name">Joker<small>DNA methylation</small></span><span class="tag inv">LOCK</span></div>
+      <dl>
+        <dt>WHO PLACES IT</dt><dd><b>An opponent</b>, never you.</dd>
+        <dt>OPPONENT CHECKS</dt><dd><ul class="chk"><li>This slot is empty.</li><li>Slot 7 is empty. If a 9 is there, discard the Joker and the 9 instead.</li></ul></dd>
+        <dt>WHILE A JOKER IS HERE</dt><dd>You cannot score. You cannot add any card to this mat. Cards already on it stay.</dd>
+        <dt>HOW TO REMOVE IT</dt><dd>On your turn, discard 2 cards from your hand. This uses <b>both</b> of your plays. Then discard the Joker.</dd>
+      </dl>
+      <p class="bio">Biology: DNA methylation silences a gene. It is easy to add and slow to undo.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

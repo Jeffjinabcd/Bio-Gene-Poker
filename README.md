@@ -4,6 +4,8 @@ A card game about eukaryotic gene expression for 2–4 players, played with a st
 
 **Full player manual:** [docs/manual.md](docs/manual.md)
 
+**Printable player mat for the physical game:** [print/player-mat.pdf](print/player-mat.pdf). One US Letter page per player, black and white, with eight full-size card slots and the rules for each. Print at 100% (actual size).
+
 ## Play it
 
 Open `index.html` in any browser. It is one self-contained file with no build step. The only outside resource is Google Fonts, which falls back to system fonts offline.
