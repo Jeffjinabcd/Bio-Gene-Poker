@@ -351,7 +351,7 @@ function show(html,{dim=false,turn=false}={}){
 const hide=()=>{$('ov').hidden=true;$('ov').innerHTML=''};
 
 function start(names){
-  G={deck:newDeck(),discard:[],p:names.map(n=>({name:n.name,s:n.s,hand:[],g:{},mrna:0,on:0})),turn:0,phase:'draw',plays:2,moments:[],log:[],over:false,revealed:false,banner:null};
+  G={deck:newDeck(),discard:[],p:names.map(n=>({name:n.name,s:n.s,hand:[],g:{},mrna:0,on:0})),turn:0,phase:'draw',plays:2,moments:[],sig:null,log:[],over:false,revealed:false,banner:null};
   for(let k=0;k<5;k++)for(const p of G.p)p.hand.push(draw());
   G.discard.push(draw());
   scatter();
@@ -475,7 +475,7 @@ function turnUI(){
   if(!G.revealed) return {ph:'Your turn',info:`Everyone else look away, then ${esc(p.name)} taps their hand to turn it face up.`};
   const after=n>5?`When you are done, drag cards onto the discard pile until you hold 5.`:`When you are done, drag the top of the draw pile onto the signal spot.`;
   let ph,info;
-  if(G.phase==='draw'){ph='Draw a card';info=`Drag the draw pile${top?`, or ${cname(top)} from the discard,`:''} to your side.`}
+  if(G.phase==='draw'){ph='Draw a card';info=`Drag the draw pile${top?`, ${cname(top)} from the discard`:''}${G.sig?`, or the signal card ${cname(G.sig)}`:''} to your side.`}
   else if(G.phase==='discard'){ph=`Discard ${n-5} more`;info='Drag a card onto the discard pile.'}
   else if(G.phase==='flip'){ph='Flip the signal';info='Drag the top of the draw pile onto the signal spot.'}
   else{
@@ -500,7 +500,7 @@ function centerHTML(){
   <div class="piles">
     <div class="pile">${G.deck.length?backHTML(drawing||flip?'hot':'','id="pDeck" aria-label="Draw pile"'+(drawing||flip?' data-drag="deck"':'')):'<div class="pc empty" id="pDeck"></div>'}<span>${flip?'Drag to flip the signal':'Draw pile · '+G.deck.length}</span></div>
     <div class="pile" data-drop="discard">${top?cardHTML(top,drawing?'hot':'',null,'id="pDisc"'+(drawing?' data-drag="disc"':'')):'<div class="pc empty" id="pDisc"></div>'}<span>Discard · ${G.discard.length}</span></div>
-    <div class="pile" data-drop="signal">${last?cardHTML(last.card,live&&age<400?'flipin':''):'<div class="pc empty"></div>'}<span>Signal${last?' · '+(last.suit?SYM[last.suit]+' on':'Quiet'):''}</span></div>
+    <div class="pile" data-drop="signal">${G.sig?cardHTML(G.sig,(live&&age<400?'flipin ':'')+(drawing?'hot':''),null,'id="pSig"'+(drawing?' data-drag="sig"':'')):'<div class="pc empty"></div>'}<span>Signal${last?' · '+(G.sig?(last.suit?SYM[last.suit]+' on':'Quiet'):'taken'):''}</span></div>
   </div>
   <div class="sig"${last?` style="--bc:${G.banner.color}"`:''}>${last?`<b style="color:${G.banner.color}">${G.banner.title}</b><span class="what">${G.banner.text}</span>`:'<b>No moments yet</b><span>A signal card is flipped after every turn.</span>'}
     <span>Moments ${n} · Quiet ${quiet}${n?` (${Math.round(quiet/n*100)}%)`:''}</span></div>
@@ -522,6 +522,7 @@ function bind(){
 
 /* ---------- moves ---------- */
 function takeDeck(){const p=cur(),c=draw();if(c)p.hand.push(c);log(`${esc(p.name)} drew ${c&&open?cname(c):'a card'} from the pile.`);G.phase='play';render()}
+function takeSig(){const p=cur(),c=G.sig;if(!c)return;G.sig=null;p.hand.push(c);log(`${esc(p.name)} took the signal card ${cname(c)}.`);G.phase='play';render()}
 function takeDisc(){const p=cur(),c=G.discard.pop();if(!c)return;p.hand.push(c);log(`${esc(p.name)} took ${cname(c)} from the discard.`);G.phase='play';render()}
 function discardIdx(p,idx){log(`${esc(p.name)} discarded ${idx.map(i=>cname(p.hand[i])).join(' and ')}.`);[...idx].sort((a,b)=>b-a).forEach(i=>G.discard.push(p.hand.splice(i,1)[0]))}
 function discardOne(i){const p=cur();discardIdx(p,[i]);sel=null;G.phase=p.hand.length>5?'discard':'flip';render()}
@@ -546,7 +547,7 @@ function attack(ti,i,kind,key){
 /* carry out a drop that targets() allowed; el is the matched drop zone */
 function perform(d,el){
   const p=cur();
-  if(d.kind!=='hand'){if(G.phase==='draw')(d.kind==='deck'?takeDeck:takeDisc)();else signal();return}
+  if(d.kind!=='hand'){if(G.phase==='draw')(d.kind==='deck'?takeDeck:d.kind==='disc'?takeDisc:takeSig)();else signal();return}
   const z=el.dataset.drop,i=d.i;
   if(z==='discard')discardOne(i);
   else if(z==='gene'){if(p.g.meth)payTag(i);else place(i,placeKey(p.hand[i],p))}
@@ -576,6 +577,7 @@ function explain(d,t){
 function pick(i){sel=sel===i?null:i;render()}
 
 function signal(){
+  if(G.sig){G.discard.unshift(G.sig);G.sig=null}
   const c=draw();
   if(!c){toast('No cards left to flip');G.turn=(G.turn+1)%G.p.length;beginTurn();return}
   const suit=!c.j&&(c.r>=9||c.r===1)?c.s:null;
@@ -586,14 +588,14 @@ function signal(){
       const m=p.g.med?2:1;p.mrna+=m;p.on++;
       text=`${esc(p.name)}'s ${GENE[p.s].toLowerCase()} was transcribed: +${m} mRNA. Its activators (${cname(p.g.actA)}, ${cname(p.g.actB)}) fell off.`;
       log(`<b>${cname(c)} flipped: ${SIG[suit]}! ${text}</b>`);
-      G.discard.push(p.g.actA,p.g.actB);p.g.actA=p.g.actB=null;return 'on';
+      G.discard.unshift(p.g.actA,p.g.actB);p.g.actA=p.g.actB=null;return 'on';
     }
     text=`${esc(p.name)}'s ${GENE[p.s].toLowerCase()} wasn't ready, so it stays off.`;
     log(`${cname(c)} flipped: ${SIG[suit].toLowerCase()} arrived, but the ${GENE[p.s].toLowerCase()} wasn't ready. Missed it.`);return 'miss';
   });
   if(!suit)log(`${cname(c)} flipped: Quiet. Every gene stays off.`);
   else if(!res.some(Boolean)){text=`No ${GENE[suit].toLowerCase()} is in play, so nothing happens.`;log(`${cname(c)} flipped: ${SIG[suit].toLowerCase()}, but no ${GENE[suit].toLowerCase()} is in play.`)}
-  G.discard.push(c);
+  G.sig=c;
   G.moments.push({card:c,suit,res});
   const by=cur();G.banner={title:`${cname(c)} · ${suit?SIG[suit]:'Quiet'}`,text:`After ${esc(by.name)}'s turn: ${text}`,color:res.includes('on')?'var(--on)':suit?col(suit):'#b3a6c6',res,until:Date.now()+4200};
   clearTimeout(signal.h);signal.h=setTimeout(()=>{if(G&&!drag)render()},4300);
@@ -615,10 +617,10 @@ function rules(back){
   show(`<div class="box wide"><h2>Rules</h2>
   <p><b>Goal:</b> be the first gene to make 3 mRNA.</p>
   <p><b>Your gene turns on only if all of these are true:</b> a Q (acetylation) has opened its chromatin; a 10 (TFIID) and an A (Pol II) sit on its promoter; an Activator A (2–5) and an Activator B (6–8) <i>of your suit</i> sit on its enhancer; it is not methylated; and the signal card flipped is your suit. A K (Mediator) loops the DNA and doubles your mRNA.</p>
-  <p><b>Your turn:</b> draw 1 card (pile or discard), play up to 2 cards, discard down to 5, then flip the signal. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
+  <p><b>Your turn:</b> draw 1 card (the draw pile, the top discard, or the last signal card), play up to 2 cards, discard down to 5, then flip the signal. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
   <p><b>Attacks:</b> J = HDAC (remove a gene's acetylation) or repressor (knock off an activator). Joker = methylate a gene; its owner spends both plays and 2 cards to remove it. 9 = insulator, which blocks the next attack on your gene.</p>
   <p><b>After a gene turns on,</b> its activators fall off. It has to be rebuilt before the next signal.</p>
-  <p><b>How to move:</b> everything is done by dragging. Drag the draw pile or the top discard to your side to take it. Drag a card onto your gene to place it. Drag a J onto another gene's Q or activator, or a Joker onto another gene, to attack. Drag cards onto your own methylated gene to pay for removing the tag. Drag a card onto the discard pile to discard it. Drag the top of the draw pile onto the signal spot to flip the signal and end your turn. Tap a card to read what it does.</p>
+  <p><b>How to move:</b> everything is done by dragging. Drag the draw pile, the top discard or the last signal card to your side to take it. Drag a card onto your gene to place it. Drag a J onto another gene's Q or activator, or a Joker onto another gene, to attack. Drag cards onto your own methylated gene to pay for removing the tag. Drag a card onto the discard pile to discard it. Drag the top of the draw pile onto the signal spot to flip the signal and end your turn. Tap a card to read what it does.</p>
   <p><b>Colours:</b> each part has one colour on its card and on its slot. Green is acetylation (open chromatin), blue is the general transcription factors, violet is RNA polymerase II, gold is Mediator, red is repression (HDAC or repressor), teal is the insulator, and grey is methylation. Activators carry their own pathway's colour.</p>
   <p><b>Views:</b> in Flat table the laptop lies flat and each side faces its player. In Upright everything reads horizontally. Seats never move and turns go counter-clockwise: a glowing edge shows whose turn it is.</p>
   <div class="acts"><button class="pri" id="cl">Close</button></div></div>`,{dim:!!G&&!back,turn:!back});
@@ -672,7 +674,7 @@ document.addEventListener('click',e=>{
   if(card){pick(+card.dataset.i);return}
   if(!G.revealed)return;
   if(t.closest('#pDeck'))toast(G.phase==='draw'?'Drag the draw pile to your side to draw.':canFlip()?'Drag the top card onto the signal spot to flip it.':G.phase==='play'?'Discard down to 5 cards first.':'Drag a card onto the discard pile first.');
-  else if(t.closest('#pDisc')&&G.phase==='draw')toast('Drag the discard to your side to take it.');
+  else if(t.closest('#pDisc,#pSig')&&G.phase==='draw')toast('Drag that card to your side to take it.');
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sel!=null){sel=null;render()}

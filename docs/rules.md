@@ -56,7 +56,7 @@ On your turn:
 | 2–8 or a joker | Quiet. Every gene stays off. | 30 of 54 cards (56%) |
 | 9, 10, J, Q, K or A | Signal for that suit | 6 of 54 per suit (11%) |
 
-When a signal comes, every ready, unmethylated gene of that suit is transcribed at once, no matter whose turn it is. The player takes 1 mRNA, or 2 with a Mediator. The two activators then fall off into the discard pile. Chromatin and the basal pair stay. The signal card goes to the discard pile. If the draw pile runs out, shuffle the discard pile into a new one.
+When a signal comes, every ready, unmethylated gene of that suit is transcribed at once, no matter whose turn it is. The player takes 1 mRNA, or 2 with a Mediator. The two activators then fall off into the discard pile. Chromatin and the basal pair stay. The signal card goes to the discard pile. (In the web version the signal card stays on its own spot until the next flip, so the next player may draw from the pile, take the top discard, or take the signal card; it then slides under the discard pile.) If the draw pile runs out, shuffle the discard pile into a new one.
 
 ## Attacks, defense and silencing
 
