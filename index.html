@@ -130,7 +130,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .pc.hot{animation:hot 1s ease-in-out infinite alternate}
 @keyframes hot{from{box-shadow:0 0 0 2px var(--gold),0 0 6px #f2c94c66}to{box-shadow:0 0 0 3px var(--gold),0 0 26px 4px #f2c94caa}}
 .pc[data-fly]{visibility:hidden}
-.pc.lift{animation:lift 1s ease-in-out}
+.pc.lift{animation:lift 1.4s ease-in-out}
 @keyframes lift{50%{transform:translateY(-8%) scale(1.04)}}
 
 /* ---------- centre ---------- */
@@ -171,6 +171,14 @@ body.dragging,body.dragging *{cursor:grabbing!important}
   .piles{--ch:min(calc(var(--C)*1.5),calc((100cqw - 56px)/2.1),30cqh)}
   .sig{text-align:center}
   .info{margin-top:8px}
+}
+/* a very narrow centre (flat view, turned to a side player): the three piles go in a column */
+@container ctr (max-width:230px){
+  .cc{padding:8px}
+  .cmain{grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"turn" "piles" "sig" "tl" "log";gap:8px}
+  .piles{flex-direction:column;align-items:center;gap:6px;--ch:min(calc(var(--C)*1.3),18cqh,calc((100cqw - 30px)/.7))}
+  .turn{overflow:visible}
+  .legend{display:none}
 }
 /* glowing pointer on the centre's edge, towards the player who has to act */
 .ptr{position:absolute;z-index:2;background:var(--gc);border-radius:99px;pointer-events:none;animation:ptr 1s ease-in-out infinite alternate}
@@ -214,7 +222,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .overlay.dim{background:#000b}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);max-width:620px;width:100%;transform:rotate(var(--a,0deg))}
 .box.wide{max-width:720px}
-.box.r90,.box.r270{max-width:min(620px,calc(100dvh - 40px));max-height:calc(100vw - 40px);overflow:auto}
+.box.r90,.box.r270{align-self:center;flex:none;max-width:min(620px,calc(100dvh - 40px));max-height:calc(100vw - 40px);overflow:auto}
 .box.wide.r90,.box.wide.r270{max-width:min(720px,calc(100dvh - 40px));font-size:14px;padding:18px}
 .box h2{font-size:28px;margin-bottom:10px}
 .box p{color:var(--mute);margin:8px 0}
@@ -609,7 +617,7 @@ function schedAuto(){
   clearTimeout(autoT);
   if(!mustFlip())return;
   const d=$('pDeck');if(d)d.classList.add('lift');
-  autoT=setTimeout(()=>{if(drag){schedAuto();return}if(mustFlip())signal()},1100);
+  autoT=setTimeout(()=>{if(drag){schedAuto();return}if(mustFlip())signal()},1500);
 }
 
 /* ---------- moves ---------- */

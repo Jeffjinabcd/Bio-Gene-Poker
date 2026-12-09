@@ -2,6 +2,8 @@
 
 A card game about eukaryotic gene expression for 2–4 players, played with a standard 52-card deck plus 2 jokers. Each player is one gene in the same liver cell. You build your gene's chromatin, promoter and enhancer, and then you wait: a fully built gene still turns on only when a card of its own suit is flipped as the signal. About 56% of flips are Quiet, and a given gene's signal comes about 1 time in 9. That is how the game shows that most genes are off most of the time.
 
+**Full player manual:** [docs/manual.md](docs/manual.md)
+
 ## Play it
 
 Open `index.html` in any browser. It is one self-contained file with no build step. The only outside resource is Google Fonts, which falls back to system fonts offline.
