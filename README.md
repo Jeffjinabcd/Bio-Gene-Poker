@@ -1,5 +1,7 @@
 # Off by Default
 
+**Play it in your browser: https://jeffjinabcd.github.io/Bio-Gene-Poker/**
+
 A card game about eukaryotic gene expression for 2–4 players, played with a standard 52-card deck plus 2 jokers. Each player is one gene in the same liver cell. You build your gene's chromatin, promoter and enhancer, and then you wait: a fully built gene still turns on only when a card of its own suit is flipped as the signal. About 56% of flips are Quiet, and a given gene's signal comes about 1 time in 9. That is how the game shows that most genes are off most of the time.
 
 **Full player manual:** [docs/manual.md](docs/manual.md)
