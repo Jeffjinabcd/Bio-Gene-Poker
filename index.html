@@ -162,6 +162,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-off
 .modes input{position:absolute;opacity:0}
 .modes label:has(input:checked){border-color:var(--gold);background:#f2c94c1a}
 .modes label:has(input:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);cursor:pointer;margin:4px 0 10px}
+.chk input{width:18px;height:18px;accent-color:var(--gold)}
 .flipcard{display:flex;justify-content:center;margin:10px 0;--ch:150px;perspective:600px}
 .flipcard .pc{animation:flip .45s ease-out}
 @keyframes flip{from{transform:rotateY(90deg) scale(.8)}}
@@ -228,7 +230,9 @@ const backHTML=(cls='',attr='')=>`<div class="pc back ${cls}" ${attr}></div>`;
 let G=null,sel=[],mode=null;
 let flat=true;
 try{flat=localStorage.getItem('obd-view')!=='upright'}catch(e){}
-const saveView=()=>{try{localStorage.setItem('obd-view',flat?'flat':'upright')}catch(e){}};
+let open=true;   // hands face up for everyone; false = only the current player sees their own hand
+try{open=localStorage.getItem('obd-hands')!=='hidden'}catch(e){}
+const saveView=()=>{try{localStorage.setItem('obd-view',flat?'flat':'upright');localStorage.setItem('obd-hands',open?'open':'hidden')}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -263,8 +267,8 @@ function start(names){
   beginTurn();
 }
 function beginTurn(){
-  sel=[];mode=null;G.revealed=false;G.flip=false;
-  if(flat){hide();render();return}
+  sel=[];mode=null;G.revealed=open;G.flip=false;
+  if(flat||open){hide();render();return}
   const p=cur();
   render();
   show(`<div class="box" style="text-align:center"><p>Pass the device to</p><h2 style="color:${col(p.s)}">${esc(p.name)}</h2><p>${SYM[p.s]} ${GENE[p.s]} · turned on by ${SIG[p.s].toLowerCase()}</p><button class="pri" id="rv">Show my hand</button></div>`);
@@ -276,12 +280,13 @@ function setupScreen(){
   <div id="pl">${SUITS.map((s,i)=>`<div class="prow"><span class="chip" style="background:${fill(s)}">${SYM[s]} ${GENE[s]}</span><input id="n${i}" value="${i<2?'Player '+(i+1):''}" placeholder="${i<2?'Name':'Leave blank to skip'}" aria-label="Player for ${GENE[s]}"></div>`).join('')}</div>
   <div class="modes" role="radiogroup" aria-label="View">
     <label><input type="radio" name="view" value="flat" ${flat?'checked':''}><b>Flat table</b>Lay the laptop flat. Each player sits on one side and their cards face them.</label>
-    <label><input type="radio" name="view" value="upright" ${flat?'':'checked'}><b>Upright</b>Everything reads horizontally. The current player is at the bottom; pass the device between turns.</label>
+    <label><input type="radio" name="view" value="upright" ${flat?'':'checked'}><b>Upright</b>Everything reads horizontally. The current player is at the bottom.</label>
   </div>
+  <label class="chk"><input type="checkbox" id="hideHands" ${open?'':'checked'}> Hide hands: only the current player sees their own cards</label>
   <p style="font-size:14px">First gene to make <b>3 mRNA</b> wins. Leave a name blank to play with fewer genes.</p>
   <div class="acts"><button class="pri" id="go">Start</button><button id="r2">Read the rules</button></div></div>`);
   $('go').onclick=()=>{const n=[0,1,2,3].map(i=>$('n'+i).value.trim()).filter(Boolean);if(n.length<2){toast('Enter at least 2 players');return}
-    flat=document.querySelector('input[name=view]:checked').value==='flat';saveView();start(n)};
+    flat=document.querySelector('input[name=view]:checked').value==='flat';open=!$('hideHands').checked;saveView();start(n)};
   $('r2').onclick=()=>rules(setupScreen);
 }
 
@@ -316,11 +321,11 @@ function slot(c,label,hint,cls=''){
 function seatHTML(p,i,me,ui){
   const g=p.g;
   const st=g.meth?'Silenced by methylation':!g.chrom?'Chromatin closed: off':ready(p)?'Ready, waiting for '+SIG[p.s].toLowerCase():'Off: still being built';
-  const face=G.over||(me&&G.revealed);
-  const tap=me&&!G.revealed&&!G.flip;
+  const face=G.over||open||(me&&G.revealed);
+  const tap=!open&&me&&!G.revealed&&!G.flip;
   const hand=p.hand.map((c,k)=>`<div class="cw">${face?cardHTML(c,me&&sel.includes(k)?'sel':'',me?k:null):backHTML()}</div>`).join('')+(tap?'<button class="tap" id="reveal">Tap to show your hand</button>':'');
   return `<div class="sc">
-  <div class="shead"><span class="gn">${SYM[p.s]} ${GENE[p.s]}</span><span class="pn">${esc(p.name)}</span><span class="mrna" aria-label="${p.mrna} of 3 mRNA">${'●'.repeat(Math.min(3,p.mrna))}${'○'.repeat(Math.max(0,3-p.mrna))} mRNA</span><span class="flag">${st}${g.ins?' · insulated (9'+SYM[g.ins.s]+')':''}</span>${me&&!G.revealed&&!G.flip?'<span class="phase">Your turn</span>':''}</div>
+  <div class="shead"><span class="gn">${SYM[p.s]} ${GENE[p.s]}</span><span class="pn">${esc(p.name)}</span><span class="mrna" aria-label="${p.mrna} of 3 mRNA">${'●'.repeat(Math.min(3,p.mrna))}${'○'.repeat(Math.max(0,3-p.mrna))} mRNA</span><span class="flag">${st}${g.ins?' · insulated (9'+SYM[g.ins.s]+')':''}</span>${me&&!G.flip?'<span class="phase">Your turn</span>':''}</div>
   <div class="gene ${g.chrom?'':'closed'}">${slot(g.chrom,'Open','Q','chrom')}${slot(g.gtf,'TFIID','10')}${slot(g.pol,'Pol II','A')}${slot(g.actA,'Act. A',SYM[p.s]+'2–5')}${slot(g.actB,'Act. B',SYM[p.s]+'6–8')}${slot(g.med,'Mediator','K')}${g.meth?'<div class="meth"><span>CH3 methylated</span></div>':''}</div>
   <div class="hand ${tap?'down':''}" ${tap?'id="handDown"':''} aria-label="${p.hand.length} cards in hand">${hand}</div></div>`;
 }
@@ -492,7 +497,7 @@ function rules(back){
   <p><b>Your turn:</b> draw 1 card (pile or discard), play up to 2 cards, discard down to 5. Then a signal card is flipped. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
   <p><b>Attacks:</b> J = HDAC (remove a gene's acetylation) or repressor (knock off an activator). Joker = methylate a gene; its owner spends both plays and 2 cards to remove it. 9 = insulator, which blocks the next attack on your gene.</p>
   <p><b>After a gene turns on,</b> its activators fall off. It has to be rebuilt before the next signal.</p>
-  <p><b>Views:</b> in Flat table the laptop lies flat and each side faces its player; turns go counter-clockwise. In Upright everything reads horizontally and the current player is at the bottom.</p>
+  <p><b>Views:</b> in Flat table the laptop lies flat and each side faces its player; turns go counter-clockwise. In Upright everything reads horizontally and the current player is at the bottom. Hands are face up unless you tick Hide hands at setup.</p>
   <div class="acts"><button class="pri" id="cl">Close</button></div></div>`,{dim:!!G&&!back,turn:!back});
   $('cl').onclick=()=>{if(back)back();else if(!G)setupScreen();else hide()};
 }

@@ -13,9 +13,9 @@ There are two views, chosen on the setup screen or with the **View** button in t
 | View | How the device sits | What happens |
 |---|---|---|
 | **Flat table** | The laptop or tablet lies flat and players sit around it | Seats are fixed. Each side is turned to face the player sitting there, and the centre turns to face whoever's turn it is. Turns go counter-clockwise. |
-| **Upright** | The screen stands up, or one device is passed around | Nothing is turned. The current player is always at the bottom, and a "pass the device" screen hides hands between turns. |
+| **Upright** | The screen stands up | Nothing is turned. The current player is always at the bottom. |
 
-Hands stay face down until the current player taps their own hand.
+Everyone's hand is face up by default. Tick **Hide hands** on the setup screen to keep hands private: each hand then stays face down until its player taps it on their turn, and Upright view shows a "pass the device" screen between turns.
 
 ## Rules in short
 
@@ -46,4 +46,4 @@ Everything is in `index.html`, inside one `<script>` block.
 
 - No save or resume. Refreshing the page ends the game.
 - No computer opponents.
-- In Flat table view everyone can see the screen, so players need to look away while a hand is face up.
+- With Hide hands on in Flat table view, everyone can still see the screen, so players need to look away while a hand is face up.
