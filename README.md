@@ -8,7 +8,7 @@ Open `index.html` in any browser. It is one self-contained file with no build st
 
 The screen is a card table seen from above. Each player has one side of the screen for their gene board and their hand, and the centre holds the draw pile, the discard pile, the last signal, the controls for the current turn, the expression timeline and the log. The layout follows the screen's shape: on a wide screen the left and right seats run the full height, and on a tall screen the top and bottom seats run the full width.
 
-There are two views, chosen on the setup screen or with the **View** button in the centre:
+There are two views, chosen on the setup screen or with the **View** button in the bottom bar:
 
 | View | How the device sits | What happens |
 |---|---|---|
@@ -21,7 +21,9 @@ The setup screen offers a **Normal game** and an **Easy game**. In the easy game
 
 Everyone's hand is face up by default. Tick **Hide hands** on the setup screen to keep hands private: each hand then stays face down until its player taps it on their turn, and Upright view shows a "pass the device" screen between turns.
 
-Every move is a drag, with no action buttons: drag the draw pile, the top discard or the last signal card to your side to take it, a card onto your gene to place it, a J onto another gene's Q or activator (or a Joker onto another gene) to attack, cards onto your own methylated gene to pay for removing the tag, a card onto the discard pile to discard it, and the top of the draw pile onto the signal spot to flip the signal and end your turn. Tapping a card shows what it does and highlights where it can go. The result of each flip appears as a glowing notice in the centre that fades by itself. The log and the signal name the exact card involved, such as Q♠ or J♦.
+Every move is a drag, with no action buttons: drag the draw pile, the top discard or the last signal card to your side to take it, a card onto your gene to place it, a J onto another gene's Q or activator (or a Joker onto another gene) to attack, cards onto your own methylated gene to pay for removing the tag, a card onto the discard pile to discard it, and the top of the draw pile onto the signal spot to flip the signal and end your turn. Tapping a card shows what it does and highlights where it can go. When flipping the signal is the only thing left to do, it happens by itself. The result of each flip stays in a glowing box in the centre until the next flip.
+
+The controls sit in a bar along the bottom that never turns: View, Card back, Show log, Full screen, Rules and New game. The log is hidden until you press Show log. To start a new game, hold the New game button for 6 seconds; the table flashes black with ?NEW GAME? on all four sides, and letting go cancels. The log and the signal name the exact card involved, such as Q♠ or J♦.
 
 ## Colours
 
@@ -38,7 +40,7 @@ Each part has one colour, shown on its card and on the slot it goes in.
 | Grey | Joker, DNA methylation | Silenced DNA |
 | The suit's own colour | 2–8, activators | Each pathway has its own activators |
 
-The setup screen also offers five card backs, and the **Card back** button in the centre cycles through them.
+The setup screen also offers five card backs, and the **Card back** button in the bottom bar cycles through them.
 
 ## Rules in short
 

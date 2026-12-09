@@ -41,9 +41,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-off
   --S:calc((var(--C) - 4px)/2);                   /* gene slot height, everywhere */
   --L:var(--T);--R:var(--T);
   grid-template-columns:var(--L) minmax(0,1fr) var(--R);
-  grid-template-rows:var(--T) minmax(0,1fr) var(--T);
-  grid-template-areas:"left top right" "left center right" "left bottom right"}
-@media (orientation:portrait){.table{grid-template-areas:"top top top" "left center right" "bottom bottom bottom"}}
+  grid-template-rows:var(--T) minmax(0,1fr) var(--T) auto;
+  grid-template-areas:"left top right" "left center right" "left bottom right" "bar bar bar"}
+@media (orientation:portrait){.table{grid-template-areas:"top top top" "left center right" "bottom bottom bottom" "bar bar bar"}}
+/* controls: always along the bottom edge, never turned */
+.bar{grid-area:bar;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:13px}
+.bar b{font-family:Rubik,system-ui,sans-serif;color:var(--mute);margin-right:8px;white-space:nowrap}
+.bar button{min-height:30px}
+.bar #newBtn{border-color:#a04a4a;touch-action:none;user-select:none;-webkit-user-select:none}
 .table.upright{--L:max(calc(var(--C)*.7 + var(--S)*.7 + 44px),min(18vw,250px));--R:var(--L)}
 .table.noL{--L:0px}.table.noR{--R:0px}
 #seat-top{grid-area:top}#seat-bottom{grid-area:bottom}#seat-left{grid-area:left}#seat-right{grid-area:right}#center{grid-area:center}
@@ -110,7 +115,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .pc .ix i{font-style:normal;font-size:.9em}
 .pc .ix.br{top:auto;left:auto;bottom:.35em;right:.4em;transform:rotate(180deg)}
 .pc.red .ix{color:#c0392b}
-.pc svg{width:3.6em;height:3.6em;color:var(--pc)}
+.pc svg{flex:none;width:3.6em;height:3.6em;color:var(--pc);font-family:Rubik,system-ui,sans-serif}
 .pc .nm{font-size:.86em;font-weight:600;line-height:1.2;white-space:nowrap;color:#222;background:color-mix(in srgb,var(--pc) 22%,transparent);border-radius:.4em;padding:.15em .35em}
 .pc.back{background:var(--bk);border:.3em solid var(--card);outline:1px solid #b9b2a4;outline-offset:-1px}
 .pc.back::after{content:"";position:absolute;inset:.3em;border:.12em solid var(--bkf);border-radius:.35em}
@@ -124,26 +129,24 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .pc.empty{background:none;border:1.5px dashed #ffffff44;box-shadow:none}
 .pc.hot{animation:hot 1s ease-in-out infinite alternate}
 @keyframes hot{from{box-shadow:0 0 0 2px var(--gold),0 0 6px #f2c94c66}to{box-shadow:0 0 0 3px var(--gold),0 0 26px 4px #f2c94caa}}
-.pc.flipin{animation:flip .5s ease-out}
-@keyframes flip{from{transform:rotateY(90deg) scale(.8)}}
+.pc.flipin{animation:flip .55s ease-in-out}
+@keyframes flip{0%{transform:scaleX(1);filter:brightness(.35)}45%{transform:scaleX(0);filter:brightness(.35)}55%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.pc.lift{animation:lift .7s ease-in-out}
+@keyframes lift{50%{transform:translateY(-8%) scale(1.04)}}
 
 /* ---------- centre ---------- */
 .center{background:#000;border-color:#3a3a3a;box-shadow:0 6px 24px #0008}
 .cpile{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;--ch:var(--C)}
 .cpile .pc{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) rotate(var(--t));opacity:.2}
 .cpile .mot{opacity:.42}
-.cc{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;padding:10px 14px}
-.chead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
-.chead h1{font-size:1.15em;color:var(--mute)}
-.cbtn{display:flex;flex-wrap:wrap;gap:6px}
-.cbtn button{min-height:2.2em;font-size:.88em;padding:.15em .7em}
+.cc{position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr);padding:10px 14px}
 .cmain{display:grid;gap:6px 18px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"turn piles sig" "turn piles tl" "turn piles log"}
-.piles{grid-area:piles;display:flex;gap:12px;align-items:flex-start;justify-content:center;--ch:min(calc(var(--C)*1.5),calc(100cqh - 120px),21cqw)}
+.piles{grid-area:piles;display:flex;gap:12px;align-items:flex-start;justify-content:center;--ch:min(calc(var(--C)*1.5),calc(100cqh - 70px),21cqw)}
 .pile{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.85em;color:var(--mute);border-radius:10px;white-space:nowrap}
 .sig{grid-area:sig;border:2px solid var(--bc,var(--line));border-radius:12px;padding:.45em .7em;background:#000a;animation:sig 1.4s ease-in-out infinite alternate}
 @keyframes sig{from{box-shadow:0 0 4px color-mix(in srgb,var(--bc,transparent) 50%,transparent)}to{box-shadow:0 0 20px 2px var(--bc,transparent)}}
 .sig .what{white-space:normal;color:var(--ink);font-weight:600}
-.sig b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:1.15em;line-height:1.15}
 .sig span{display:block;font-size:.88em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .turn{grid-area:turn;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;border-left:3px solid var(--gc);padding-left:12px}
 .turn h2{font-size:1.3em;color:var(--gc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -181,6 +184,18 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .p-right::after{top:50%;left:100%;margin-top:-9px;border-left-color:var(--gc);border-right:0}
 @keyframes ptr{from{box-shadow:0 0 6px var(--gc);opacity:.55}to{box-shadow:0 0 26px 4px var(--gc);opacity:1}}
 
+/* ---------- hold New game: the table flashes black with the question on all four sides ---------- */
+.hold{position:fixed;inset:0;z-index:40;background:#000;pointer-events:none;animation:holdflash 1.5s ease-in-out infinite}
+@keyframes holdflash{0%,100%{opacity:0}40%,60%{opacity:1}}
+.hold span{position:absolute;font:700 clamp(26px,8vmin,90px)/1 Rubik,system-ui,sans-serif;color:#fff;white-space:nowrap;letter-spacing:.04em}
+.hold .wb{left:50%;bottom:9%;transform:translateX(-50%)}
+.hold .wt{left:50%;top:9%;transform:translateX(-50%) rotate(180deg)}
+.hold .wl{left:9%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
+.hold .wr{right:9%;top:50%;transform:translate(50%,-50%) rotate(-90deg)}
+.hold .dna{position:absolute;left:50%;top:50%;width:34vmin;margin:-6vmin 0 0 -17vmin;animation:spin 1.6s linear infinite}
+.hold .dna svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 /* ---------- overlays ---------- */
 .overlay{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:safe center;justify-content:center;padding:20px;overflow:auto;font-size:16px}
 .overlay.dim{background:#000b}
@@ -216,7 +231,9 @@ body.dragging,body.dragging *{cursor:grabbing!important}
   <div class="center" id="center"><div class="cpile" id="cpile" aria-hidden="true"></div><div class="ptr" id="ptr" hidden></div><div class="in" id="cin"></div></div>
   <div class="seat" id="seat-right" hidden><div class="in"></div></div>
   <div class="seat" id="seat-bottom" hidden><div class="in"></div></div>
+  <div class="bar"><b id="ttl">Off by Default</b><button id="viewBtn" title="Switch between flat table and upright">View</button><button id="backBtn" title="Change the card back">Card back</button><button id="logBtn" title="Show or hide the log">Log</button><button id="fsBtn">Full screen</button><button id="rulesBtn">Rules</button><button id="newBtn" title="Hold for 6 seconds to start a new game">Hold for new game</button></div>
 </div>
+<div class="hold" id="hold" hidden aria-hidden="true"><span class="wb">?NEW GAME?</span><span class="wt">?NEW GAME?</span><span class="wl">?NEW GAME?</span><span class="wr">?NEW GAME?</span><div class="dna" id="holdDna"></div></div>
 <div class="overlay" id="ov"></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -246,15 +263,15 @@ const role=c=>{
   return {k:'actB',n:`${SYM[c.s]} Activator B`,cn:'Activator B',t:`Binds the enhancer of the ${GENE[c.s].toLowerCase()} only. Needed together with Activator A: one activator is not enough.`};
 };
 const ICON={
-  hat:'<circle cx="32" cy="32" r="22" fill="none" stroke="#6a4" stroke-width="4" stroke-dasharray="10 6"/><circle cx="32" cy="32" r="7" fill="#6a4"/><text x="32" y="60" font-size="10" text-anchor="middle" fill="#6a4">Ac</text>',
-  gtf:'<rect x="8" y="36" width="48" height="8" rx="4" fill="#888"/><path d="M18 36a14 14 0 0 1 28 0z" fill="#3a7bd5"/><text x="32" y="58" font-size="9" text-anchor="middle" fill="#555">TATA</text>',
+  hat:'<circle cx="32" cy="25" r="18" fill="none" stroke="#6a4" stroke-width="4" stroke-dasharray="9.3 5"/><circle cx="32" cy="25" r="6" fill="#6a4"/><text x="32" y="60" font-size="11" font-weight="700" text-anchor="middle" fill="#4a8a2a">Ac</text>',
+  gtf:'<rect x="8" y="36" width="48" height="8" rx="4" fill="#888"/><path d="M18 36a14 14 0 0 1 28 0z" fill="#3a7bd5"/><text x="32" y="59" font-size="10" font-weight="700" text-anchor="middle" fill="#555">TATA</text>',
   pol:'<rect x="6" y="40" width="52" height="6" rx="3" fill="#888"/><ellipse cx="30" cy="30" rx="18" ry="14" fill="#7b4bc4"/><path d="M44 26q8-10 16-6" stroke="#e33" stroke-width="3" fill="none"/>',
   med:'<path d="M10 48q22-40 44 0" stroke="#888" stroke-width="5" fill="none"/><rect x="24" y="12" width="16" height="16" rx="4" fill="#d9a400"/>',
   hdac:'<circle cx="32" cy="32" r="20" fill="none" stroke="#c33" stroke-width="5"/><path d="M18 46L46 18" stroke="#c33" stroke-width="5"/>',
   ins:'<rect x="6" y="40" width="52" height="6" rx="3" fill="#888"/><rect x="27" y="10" width="10" height="34" rx="3" fill="#0a8f8f"/>',
   actA:'<rect x="6" y="42" width="52" height="6" rx="3" fill="#888"/><path d="M14 42a10 10 0 0 1 20 0z" fill="currentColor"/><circle cx="46" cy="30" r="9" fill="none" stroke="currentColor" stroke-width="3"/>',
   actB:'<rect x="6" y="42" width="52" height="6" rx="3" fill="#888"/><circle cx="20" cy="30" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 42a10 10 0 0 1 20 0z" fill="currentColor"/>',
-  meth:'<rect x="6" y="40" width="52" height="6" rx="3" fill="#888"/><circle cx="22" cy="26" r="9" fill="#555"/><circle cx="42" cy="26" r="9" fill="#555"/><text x="32" y="16" font-size="10" text-anchor="middle" fill="#555">CH3</text>'
+  meth:'<rect x="6" y="40" width="52" height="6" rx="3" fill="#888"/><circle cx="22" cy="29" r="8" fill="#555"/><circle cx="42" cy="29" r="8" fill="#555"/><text x="32" y="15" font-size="11" font-weight="700" text-anchor="middle" fill="#555">CH3</text>'
 };
 /* Part colours, shared by the card and the slot it goes in:
    green  = acetylation, open and active chromatin      blue   = general transcription factors at the promoter
@@ -282,6 +299,7 @@ let flat=stored('obd-view')!=='upright';
    and two decks with no Jokers so the draw pile does not run dry */
 let easy=stored('obd-level')==='easy';
 const LIM=()=>easy?10:5,PLAYS=()=>easy?Infinity:2;
+let showLog=stored('obd-log')==='on';
 let open=stored('obd-hands')!=='hidden';   // hands face up for everyone; false = only the current player sees their own
 const BACKS={red:'Classic red',blue:'Classic blue',green:'Casino green',black:'Black & gold',plum:'Plum stripe'};
 let back=BACKS[stored('obd-back')]?stored('obd-back'):'red';
@@ -420,6 +438,7 @@ function render(){
   $('cin').innerHTML=centerHTML();
   bind();
   if(G&&!G.over&&G.revealed&&sel!=null)markDrops({kind:'hand',i:sel});
+  schedAuto();
 }
 function slotHTML(c,label,hint,k,p,i,me,key){
   const drop=!me&&c&&key?` data-drop="slot:${i}:${key}"`:'';
@@ -487,9 +506,9 @@ function turnUI(){
   let ph,info;
   if(G.phase==='draw'){ph='Draw a card';info=`Drag the draw pile${top?`, ${cname(top)} from the discard`:''}${G.sig?`, or the signal card ${cname(G.sig)}`:''} to your side.`}
   else if(G.phase==='discard'){ph=`Discard ${n-L} more`;info='Drag a card onto the discard pile.'}
-  else if(G.phase==='flip'){ph='Flip the signal';info='Drag the top of the draw pile onto the signal spot.'}
+  else if(G.phase==='flip'){ph='Flipping the signal…';info='Nothing else to do, so the signal flips by itself.'}
   else{
-    ph=G.plays===Infinity?(n>L?`Play, then discard ${n-L}`:'Play any number of cards'):G.plays?`Play up to ${G.plays} card${G.plays===1?'':'s'}`:n>L?`Discard ${n-L}`:'Flip the signal';
+    ph=G.plays===Infinity?(n>L?`Play, then discard ${n-L}`:'Play any number of cards'):G.plays?`Play up to ${G.plays} card${G.plays===1?'':'s'}`:n>L?`Discard ${n-L}`:'Flipping the signal…';
     info=(p.g.meth?'Your gene is methylated: drag 2 cards onto it in one turn to remove the tag. ':G.plays?'Drag a card onto your gene to place it, or onto another gene to attack. ':'')+after;
   }
   if(sel!=null&&p.hand[sel]){
@@ -500,34 +519,58 @@ function turnUI(){
   return {ph,info};
 }
 function centerHTML(){
-  const head=`<div class="chead"><h1>Off by Default${easy?' · Easy':''}</h1><div class="cbtn"><button id="viewBtn" title="Switch between flat table and upright">View: ${flat?'Flat table':'Upright'}</button><button id="backBtn" title="Change the card back">Card back</button><button id="fsBtn">Full screen</button><button id="rulesBtn">Rules</button><button id="newBtn">New game</button></div></div>`;
-  if(!G) return `<div class="cc">${head}<div></div></div>`;
+  if(!G) return '<div class="cc"></div>';
   const n=G.moments.length,last=G.moments[n-1],quiet=G.moments.filter(m=>!m.suit).length;
   const top=G.discard[G.discard.length-1],act=!G.over&&G.revealed;
   const drawing=act&&G.phase==='draw',flip=act&&canFlip(),live=G.banner&&Date.now()<G.banner.until,age=live?4200-(G.banner.until-Date.now()):0;
   const ui=G.over?null:turnUI();
-  return `<div class="cc">${head}<div class="cmain">
+  return `<div class="cc"><div class="cmain">
   <div class="piles">
-    <div class="pile">${G.deck.length?backHTML(drawing||flip?'hot':'','id="pDeck" aria-label="Draw pile"'+(drawing||flip?' data-drag="deck"':'')):'<div class="pc empty" id="pDeck"></div>'}<span>${flip?'Drag to flip the signal':'Draw pile · '+G.deck.length}</span></div>
+    <div class="pile">${G.deck.length?backHTML(drawing||(flip&&!mustFlip())?'hot':'','id="pDeck" aria-label="Draw pile"'+(drawing||flip?' data-drag="deck"':'')):'<div class="pc empty" id="pDeck"></div>'}<span>${flip&&!mustFlip()?'Drag to flip the signal':'Draw pile · '+G.deck.length}</span></div>
     <div class="pile" data-drop="discard">${top?cardHTML(top,drawing?'hot':'',null,'id="pDisc"'+(drawing?' data-drag="disc"':'')):'<div class="pc empty" id="pDisc"></div>'}<span>Discard · ${G.discard.length}</span></div>
-    <div class="pile" data-drop="signal">${G.sig?cardHTML(G.sig,(live&&age<400?'flipin ':'')+(drawing?'hot':''),null,'id="pSig"'+(drawing?' data-drag="sig"':'')):'<div class="pc empty"></div>'}<span>Signal${last?' · '+(G.sig?(last.suit?SYM[last.suit]+' on':'Quiet'):'taken'):''}</span></div>
+    <div class="pile" data-drop="signal">${G.sig?cardHTML(G.sig,(live&&age<500?'flipin ':'')+(drawing?'hot':''),null,'id="pSig"'+(drawing?' data-drag="sig"':'')):'<div class="pc empty"></div>'}<span>Signal${last?' · '+(G.sig?(last.suit?SYM[last.suit]+' on':'Quiet'):'taken'):''}</span></div>
   </div>
   <div class="sig"${last?` style="--bc:${G.banner.color}"`:''}>${last?`<b style="color:${G.banner.color}">${G.banner.title}</b><span class="what">${G.banner.text}</span>`:'<b>No moments yet</b><span>A signal card is flipped after every turn.</span>'}
     <span>Moments ${n} · Quiet ${quiet}${n?` (${Math.round(quiet/n*100)}%)`:''}</span></div>
   <div class="turn" style="--gc:${col(G.over?G.winner.s:cur().s)}">${G.over?`<h2>${esc(G.winner.name)} wins</h2><div class="step">The ${GENE[G.winner.s].toLowerCase()} made 3 mRNA.</div><div class="acts"><button class="pri" id="res">Show results</button><button id="again2">Play again</button></div>`:`<h2>${SYM[cur().s]} ${esc(cur().name)}</h2><div class="step">${ui.ph}</div><div class="info">${ui.info}</div>`}</div>
   <div class="tlbox"><div class="tl">${G.p.map((p,i)=>`<div class="tlrow"><span style="color:${col(p.s)}">${SYM[p.s]} ${esc(p.name)}</span><div class="cells">${G.moments.map(m=>`<span class="cell ${m.res[i]}${m.suit?'':' q'}"></span>`).join('')}</div><span class="pct">${p.on}/${n} on${n?` · ${Math.round(p.on/n*100)}%`:''}</span></div>`).join('')}</div>
     <div class="legend"><span><i style="background:var(--on)"></i>On</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--on)"></i>Signal came, not ready</span><span><i style="background:var(--line)"></i>Off</span></div></div>
-  <div class="log">${G.log.map(l=>`<div>${l}</div>`).join('')}</div>
+  ${showLog?`<div class="log">${G.log.map(l=>`<div>${l}</div>`).join('')}</div>`:''}
   </div></div>`;
 }
 function bind(){
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
-  on('viewBtn',()=>{flat=!flat;store('obd-view',flat?'flat':'upright');render()});
-  on('backBtn',()=>{const k=Object.keys(BACKS);setBack(k[(k.indexOf(back)+1)%k.length]);toast('Card back: '+BACKS[back])});
-  on('fsBtn',()=>{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here'))});
-  on('rulesBtn',()=>rules());
-  on('newBtn',setupScreen);
   on('res',()=>endScreen(G.winner));on('again2',setupScreen);
+  $('viewBtn').textContent='View: '+(flat?'Flat table':'Upright');
+  $('logBtn').textContent=showLog?'Hide log':'Show log';
+  $('ttl').textContent='Off by Default'+(G&&easy?' · Easy':'');
+}
+/* the controls along the bottom are wired once */
+function wireBar(){
+  $('viewBtn').onclick=()=>{flat=!flat;store('obd-view',flat?'flat':'upright');render()};
+  $('backBtn').onclick=()=>{const k=Object.keys(BACKS);setBack(k[(k.indexOf(back)+1)%k.length]);toast('Card back: '+BACKS[back])};
+  $('logBtn').onclick=()=>{showLog=!showLog;store('obd-log',showLog?'on':'off');render()};
+  $('fsBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here'))};
+  $('rulesBtn').onclick=()=>rules();
+  /* New game must be held for 6 seconds; letting go early cancels */
+  const nb=$('newBtn');let h=null,t0=0;
+  const stop=()=>{if(!h)return;clearTimeout(h);h=null;$('hold').hidden=true;if(Date.now()-t0<600)toast('Keep holding for 6 seconds to start a new game.')};
+  const go=()=>{if(h)return;t0=Date.now();$('hold').hidden=false;h=setTimeout(()=>{h=null;$('hold').hidden=true;setupScreen()},6000)};
+  nb.addEventListener('pointerdown',e=>{if(e.button>0)return;try{nb.setPointerCapture(e.pointerId)}catch(x){}go()});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture','blur'])nb.addEventListener(ev,stop);
+  nb.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();go()}});
+  nb.addEventListener('keyup',stop);
+  nb.addEventListener('contextmenu',e=>e.preventDefault());
+  $('holdDna').innerHTML=helix(2,'#4fd0bb','#f57aa6');
+}
+/* when flipping the signal is the only thing left to do, it happens by itself */
+let autoT=null;
+const mustFlip=()=>G&&!G.over&&G.revealed&&$('ov').hidden&&G.deck.length>0&&(G.phase==='flip'||(G.phase==='play'&&G.plays<1&&cur().hand.length<=LIM()));
+function schedAuto(){
+  clearTimeout(autoT);
+  if(!mustFlip())return;
+  const d=$('pDeck');if(d)d.classList.add('lift');
+  autoT=setTimeout(()=>{if(drag){schedAuto();return}if(mustFlip())signal()},750);
 }
 
 /* ---------- moves ---------- */
@@ -627,11 +670,12 @@ function rules(back){
   show(`<div class="box wide"><h2>Rules</h2>
   <p><b>Goal:</b> be the first gene to make 3 mRNA.</p>
   <p><b>Your gene turns on only if all of these are true:</b> a Q (acetylation) has opened its chromatin; a 10 (TFIID) and an A (Pol II) sit on its promoter; an Activator A (2–5) and an Activator B (6–8) <i>of your suit</i> sit on its enhancer; it is not methylated; and the signal card flipped is your suit. A K (Mediator) loops the DNA and doubles your mRNA.</p>
-  <p><b>Your turn:</b> draw 1 card (the draw pile, the top discard, or the last signal card), play up to 2 cards, discard down to 5, then flip the signal. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
+  <p><b>Your turn:</b> draw 1 card (the draw pile, the top discard, or the last signal card), play up to 2 cards, discard down to 5, then flip the signal. When flipping is the only thing left to do, it happens by itself. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
   <p><b>Attacks:</b> J = HDAC (remove a gene's acetylation) or repressor (knock off an activator). Joker = methylate a gene; its owner spends both plays and 2 cards to remove it. 9 = insulator, which blocks the next attack on your gene.</p>
   <p><b>Easy game:</b> chosen on the setup screen. You may play any number of cards each turn. You can hold up to 10 cards and may discard any you do not want. It uses two decks with no Jokers. Every card works the same.</p>
   <p><b>After a gene turns on,</b> its activators fall off. It has to be rebuilt before the next signal.</p>
   <p><b>How to move:</b> everything is done by dragging. Drag the draw pile, the top discard or the last signal card to your side to take it. Drag a card onto your gene to place it. Drag a J onto another gene's Q or activator, or a Joker onto another gene, to attack. Drag cards onto your own methylated gene to pay for removing the tag. Drag a card onto the discard pile to discard it. Drag the top of the draw pile onto the signal spot to flip the signal and end your turn. Tap a card to read what it does.</p>
+  <p><b>Controls:</b> the buttons along the bottom never turn. Show log opens the list of everything that has happened. To start a new game, hold the New game button for 6 seconds.</p>
   <p><b>Colours:</b> each part has one colour on its card and on its slot. Green is acetylation (open chromatin), blue is the general transcription factors, violet is RNA polymerase II, gold is Mediator, red is repression (HDAC or repressor), teal is the insulator, and grey is methylation. Activators carry their own pathway's colour.</p>
   <p><b>Views:</b> in Flat table the laptop lies flat and each side faces its player. In Upright everything reads horizontally. Seats never move and turns go counter-clockwise: a glowing edge shows whose turn it is.</p>
   <div class="acts"><button class="pri" id="cl">Close</button></div></div>`,{dim:!!G&&!back,turn:!back});
@@ -670,7 +714,7 @@ const endDrag=e=>{
     for(const q of targets(d)){const el=t.closest(q);if(el){perform(d,el);return}}
     explain(d,t);
   }
-  if(sel!=null)render();
+  if(sel!=null)render();else schedAuto();
 };
 document.addEventListener('pointerup',endDrag);
 document.addEventListener('pointercancel',endDrag);
@@ -693,6 +737,7 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.pc[data-i]')){e.preventDefault();e.target.click()}
 });
 setBack(back);
+wireBar();
 scatter();
 render();
 setupScreen();
