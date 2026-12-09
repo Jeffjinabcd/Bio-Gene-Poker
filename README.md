@@ -54,7 +54,7 @@ The setup screen also offers five card backs, and the **Card back** button in th
 - **Signal flip:** 2–8 or a joker is Quiet. 9, 10, J, Q, K or A is a signal for that suit. Every ready gene of that suit is transcribed, then its two activators fall off.
 - **Attacks:** J is HDAC (closes a gene's chromatin) or a repressor (knocks off an activator). A joker methylates a gene; removing it costs 2 cards and both plays. A 9 is an insulator that blocks the next attack on your gene.
 
-Full rules are in [docs/rules.md](docs/rules.md). Where the analogy holds and where it breaks is in [docs/analogy.md](docs/analogy.md).
+The rule book is in [docs/rules.md](docs/rules.md).
 
 ## Code
 
