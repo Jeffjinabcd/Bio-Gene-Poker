@@ -59,7 +59,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-off
 .seat>.in{container:seat/size}
 .center>.in{container:ctr/size}
 .seat.me{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 44%,#1b1626);animation:glow 1s ease-in-out infinite alternate}
-@keyframes glow{from{box-shadow:inset 0 0 0 2px var(--gc),0 0 8px color-mix(in srgb,var(--gc) 40%,transparent)}to{box-shadow:inset 0 0 0 3px var(--gc),0 0 34px 4px color-mix(in srgb,var(--gc) 75%,transparent)}}
+@keyframes glow{from{box-shadow:inset 0 0 0 2px var(--gc),inset 0 0 14px color-mix(in srgb,var(--gc) 35%,transparent),0 0 10px 1px color-mix(in srgb,var(--gc) 50%,transparent)}to{box-shadow:inset 0 0 0 4px var(--gc),inset 0 0 46px color-mix(in srgb,var(--gc) 70%,transparent),0 0 46px 10px var(--gc)}}
+.seat.me{z-index:3}
+.seat.me .gn,.seat.me .pn{color:#fff;text-shadow:0 0 10px var(--gc),0 0 20px var(--gc)}
 .seat.fired{animation:fired 1.6s ease-out}
 @keyframes fired{from{background:var(--on);box-shadow:0 0 50px var(--on)}}
 
@@ -138,7 +140,10 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .cmain{display:grid;gap:6px 18px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"turn piles sig" "turn piles tl" "turn piles log"}
 .piles{grid-area:piles;display:flex;gap:12px;align-items:flex-start;justify-content:center;--ch:min(calc(var(--C)*1.5),calc(100cqh - 120px),21cqw)}
 .pile{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.85em;color:var(--mute);border-radius:10px;white-space:nowrap}
-.sig{grid-area:sig}.sig b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig{grid-area:sig;border:2px solid var(--bc,var(--line));border-radius:12px;padding:.45em .7em;background:#000a;animation:sig 1.4s ease-in-out infinite alternate}
+@keyframes sig{from{box-shadow:0 0 4px color-mix(in srgb,var(--bc,transparent) 50%,transparent)}to{box-shadow:0 0 20px 2px var(--bc,transparent)}}
+.sig .what{white-space:normal;color:var(--ink);font-weight:600}
+.sig b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sig span{display:block;font-size:.88em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .turn{grid-area:turn;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;border-left:3px solid var(--gc);padding-left:12px}
 .turn h2{font-size:1.3em;color:var(--gc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -165,13 +170,6 @@ body.dragging,body.dragging *{cursor:grabbing!important}
   .sig{text-align:center}
   .info{margin-top:8px}
 }
-/* what the last signal flip did: a glowing notice over the centre that fades by itself */
-.banner{position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%);width:max-content;max-width:92%;text-align:center;pointer-events:none;
-  background:#000d;border:2px solid var(--bc);border-radius:16px;padding:.8em 1.4em;animation:banner 4.2s ease-out forwards}
-.banner b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:1.7em;color:var(--bc);line-height:1.15}
-.banner span{display:block;margin-top:.3em;font-size:1.05em}
-@keyframes banner{0%{opacity:0;transform:translate(-50%,-50%) scale(.85);box-shadow:0 0 0 var(--bc)}8%{opacity:1;transform:translate(-50%,-50%) scale(1);box-shadow:0 0 60px 10px var(--bc)}
-  30%{box-shadow:0 0 18px 2px var(--bc)}52%{box-shadow:0 0 46px 8px var(--bc)}80%{opacity:1;box-shadow:0 0 18px 2px var(--bc)}100%{opacity:0;box-shadow:0 0 0 var(--bc)}}
 /* glowing pointer on the centre's edge, towards the player who has to act */
 .ptr{position:absolute;z-index:2;background:var(--gc);border-radius:99px;pointer-events:none;animation:ptr 1s ease-in-out infinite alternate}
 .ptr::after{content:"";position:absolute;border:9px solid transparent}
@@ -504,13 +502,13 @@ function centerHTML(){
     <div class="pile" data-drop="discard">${top?cardHTML(top,drawing?'hot':'',null,'id="pDisc"'+(drawing?' data-drag="disc"':'')):'<div class="pc empty" id="pDisc"></div>'}<span>Discard · ${G.discard.length}</span></div>
     <div class="pile" data-drop="signal">${last?cardHTML(last.card,live&&age<400?'flipin':''):'<div class="pc empty"></div>'}<span>Signal${last?' · '+(last.suit?SYM[last.suit]+' on':'Quiet'):''}</span></div>
   </div>
-  <div class="sig">${last?(last.suit?`<b style="color:${col(last.suit)}">${cname(last.card)} · ${SIG[last.suit]}</b><span>Only the ${GENE[last.suit].toLowerCase()} can respond.</span>`:`<b>${cname(last.card)} · Quiet</b><span>No signal. Every gene stays off.</span>`):'<b>No moments yet</b><span>A signal card is flipped after every turn.</span>'}
+  <div class="sig"${last?` style="--bc:${G.banner.color}"`:''}>${last?`<b style="color:${G.banner.color}">${G.banner.title}</b><span class="what">${G.banner.text}</span>`:'<b>No moments yet</b><span>A signal card is flipped after every turn.</span>'}
     <span>Moments ${n} · Quiet ${quiet}${n?` (${Math.round(quiet/n*100)}%)`:''}</span></div>
   <div class="turn" style="--gc:${col(G.over?G.winner.s:cur().s)}">${G.over?`<h2>${esc(G.winner.name)} wins</h2><div class="step">The ${GENE[G.winner.s].toLowerCase()} made 3 mRNA.</div><div class="acts"><button class="pri" id="res">Show results</button><button id="again2">Play again</button></div>`:`<h2>${SYM[cur().s]} ${esc(cur().name)}</h2><div class="step">${ui.ph}</div><div class="info">${ui.info}</div>`}</div>
   <div class="tlbox"><div class="tl">${G.p.map((p,i)=>`<div class="tlrow"><span style="color:${col(p.s)}">${SYM[p.s]} ${esc(p.name)}</span><div class="cells">${G.moments.map(m=>`<span class="cell ${m.res[i]}${m.suit?'':' q'}"></span>`).join('')}</div><span class="pct">${p.on}/${n} on${n?` · ${Math.round(p.on/n*100)}%`:''}</span></div>`).join('')}</div>
     <div class="legend"><span><i style="background:var(--on)"></i>On</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--on)"></i>Signal came, not ready</span><span><i style="background:var(--line)"></i>Off</span></div></div>
   <div class="log">${G.log.map(l=>`<div>${l}</div>`).join('')}</div>
-  </div>${live?`<div class="banner" style="--bc:${G.banner.color};animation-delay:-${Math.round(age)}ms"><b>${G.banner.title}</b><span>${G.banner.text}</span></div>`:''}</div>`;
+  </div></div>`;
 }
 function bind(){
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
@@ -586,18 +584,18 @@ function signal(){
     if(!suit||p.s!==suit)return '';
     if(ready(p)){
       const m=p.g.med?2:1;p.mrna+=m;p.on++;
-      text=`The ${GENE[p.s].toLowerCase()} was transcribed: +${m} mRNA. Its activators (${cname(p.g.actA)}, ${cname(p.g.actB)}) fell off.`;
+      text=`${esc(p.name)}'s ${GENE[p.s].toLowerCase()} was transcribed: +${m} mRNA. Its activators (${cname(p.g.actA)}, ${cname(p.g.actB)}) fell off.`;
       log(`<b>${cname(c)} flipped: ${SIG[suit]}! ${text}</b>`);
       G.discard.push(p.g.actA,p.g.actB);p.g.actA=p.g.actB=null;return 'on';
     }
-    text=`The ${GENE[p.s].toLowerCase()} wasn't ready, so it stays off.`;
+    text=`${esc(p.name)}'s ${GENE[p.s].toLowerCase()} wasn't ready, so it stays off.`;
     log(`${cname(c)} flipped: ${SIG[suit].toLowerCase()} arrived, but the ${GENE[p.s].toLowerCase()} wasn't ready. Missed it.`);return 'miss';
   });
   if(!suit)log(`${cname(c)} flipped: Quiet. Every gene stays off.`);
   else if(!res.some(Boolean)){text=`No ${GENE[suit].toLowerCase()} is in play, so nothing happens.`;log(`${cname(c)} flipped: ${SIG[suit].toLowerCase()}, but no ${GENE[suit].toLowerCase()} is in play.`)}
   G.discard.push(c);
   G.moments.push({card:c,suit,res});
-  G.banner={title:`${cname(c)} · ${suit?SIG[suit]:'Quiet'}`,text,color:res.includes('on')?'var(--on)':suit?col(suit):'#b3a6c6',res,until:Date.now()+4200};
+  const by=cur();G.banner={title:`${cname(c)} · ${suit?SIG[suit]:'Quiet'}`,text:`After ${esc(by.name)}'s turn: ${text}`,color:res.includes('on')?'var(--on)':suit?col(suit):'#b3a6c6',res,until:Date.now()+4200};
   clearTimeout(signal.h);signal.h=setTimeout(()=>{if(G&&!drag)render()},4300);
   const win=G.p.find(p=>p.mrna>=3);
   if(win){G.over=true;G.winner=win;sel=null;render();endScreen(win);return}
