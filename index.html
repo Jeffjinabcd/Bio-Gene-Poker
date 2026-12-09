@@ -182,7 +182,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 @keyframes ptr{from{box-shadow:0 0 6px var(--gc);opacity:.55}to{box-shadow:0 0 26px 4px var(--gc);opacity:1}}
 
 /* ---------- overlays ---------- */
-.overlay{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-size:16px}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:safe center;justify-content:center;padding:20px;overflow:auto;font-size:16px}
 .overlay.dim{background:#000b}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);max-width:620px;width:100%;transform:rotate(var(--a,0deg))}
 .box.wide{max-width:720px}
@@ -278,13 +278,17 @@ const $=id=>document.getElementById(id);
 const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const stored=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let flat=stored('obd-view')!=='upright';
+/* easy game: hold up to 10 cards, play any number of cards each turn, discard whenever you like,
+   and two decks with no Jokers so the draw pile does not run dry */
+let easy=stored('obd-level')==='easy';
+const LIM=()=>easy?10:5,PLAYS=()=>easy?Infinity:2;
 let open=stored('obd-hands')!=='hidden';   // hands face up for everyone; false = only the current player sees their own
 const BACKS={red:'Classic red',blue:'Classic blue',green:'Casino green',black:'Black & gold',plum:'Plum stripe'};
 let back=BACKS[stored('obd-back')]?stored('obd-back'):'red';
 const setBack=b=>{back=b;document.body.className='bk-'+b;store('obd-back',b)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const newDeck=()=>{const d=[];let id=0;for(const s of SUITS)for(let r=1;r<=13;r++)d.push({id:id++,s,r});d.push({id:id++,j:true},{id:id++,j:true});return shuffle(d)};
+const newDeck=()=>{const d=[];let id=0;for(let n=easy?2:1;n--;)for(const s of SUITS)for(let r=1;r<=13;r++)d.push({id:id++,s,r});if(!easy)d.push({id:id++,j:true},{id:id++,j:true});return shuffle(d)};
 const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2800)};
 const log=m=>{G.log.unshift(m);if(G.log.length>60)G.log.pop()};
 /* keep the draw pile stocked: when it is empty the discards (except the top one) are shuffled back in */
@@ -351,15 +355,17 @@ function show(html,{dim=false,turn=false}={}){
 const hide=()=>{$('ov').hidden=true;$('ov').innerHTML=''};
 
 function start(names){
-  G={deck:newDeck(),discard:[],p:names.map(n=>({name:n.name,s:n.s,hand:[],g:{},mrna:0,on:0})),turn:0,phase:'draw',plays:2,moments:[],sig:null,log:[],over:false,revealed:false,banner:null};
+  G={deck:newDeck(),discard:[],p:names.map(n=>({name:n.name,s:n.s,hand:[],g:{},mrna:0,on:0})),turn:0,phase:'draw',plays:PLAYS(),moments:[],sig:null,log:[],over:false,revealed:false,banner:null};
   for(let k=0;k<5;k++)for(const p of G.p)p.hand.push(draw());
   G.discard.push(draw());
   scatter();
-  log('A new cell. Every gene starts off.');
+  log(easy?'A new cell, easy game: play any number of cards, hold up to 10, two decks, no Jokers.':'A new cell. Every gene starts off.');
   beginTurn();
 }
 function beginTurn(){
-  sel=null;G.revealed=open;G.phase='draw';G.plays=2;cur().g.pay=0;
+  sel=null;G.revealed=open;G.phase='draw';G.plays=PLAYS();cur().g.pay=0;
+  refill();
+  if(!G.deck.length&&!G.discard.length&&!G.sig){G.phase='play';log('Nothing left to draw, so the draw is skipped.')}
   if(flat||open){hide();render();return}
   const p=cur();
   render();
@@ -374,13 +380,17 @@ function setupScreen(){
     <label><input type="radio" name="view" value="flat" ${flat?'checked':''}><b>Flat table</b>Lay the laptop flat. Each side is turned to face the player sitting there.</label>
     <label><input type="radio" name="view" value="upright" ${flat?'':'checked'}><b>Upright</b>Everything reads horizontally. Each player keeps their own side.</label>
   </div>
+  <div class="modes" role="radiogroup" aria-label="Game">
+    <label><input type="radio" name="level" value="normal" ${easy?'':'checked'}><b>Normal game</b>Play up to 2 cards a turn, hold 5, Jokers in the deck.</label>
+    <label><input type="radio" name="level" value="easy" ${easy?'checked':''}><b>Easy game</b>Play any number of cards a turn, hold up to 10, two decks, no Jokers.</label>
+  </div>
   <p style="font-size:14px;margin-bottom:0">Card back</p>
   <div class="backs" role="radiogroup" aria-label="Card back">${Object.keys(BACKS).map(b=>`<label class="bk-${b}"><input type="radio" name="back" value="${b}" ${b===back?'checked':''}><div class="pc back"></div>${BACKS[b]}</label>`).join('')}</div>
   <label class="chk"><input type="checkbox" id="hideHands" ${open?'':'checked'}> Hide hands: only the current player sees their own cards</label>
   <p style="font-size:14px">First gene to make <b>3 mRNA</b> wins. Clear a name to play with fewer genes.</p>
   <div class="acts"><button class="pri" id="go">Start</button><button id="r2">Read the rules</button></div></div>`);
   $('go').onclick=()=>{const n=SUITS.map((s,i)=>({s,name:$('n'+i).value.trim()})).filter(x=>x.name);if(n.length<2){toast('Enter at least 2 players');return}
-    flat=document.querySelector('input[name=view]:checked').value==='flat';open=!$('hideHands').checked;store('obd-view',flat?'flat':'upright');store('obd-hands',open?'open':'hidden');start(n)};
+    flat=document.querySelector('input[name=view]:checked').value==='flat';easy=document.querySelector('input[name=level]:checked').value==='easy';store('obd-level',easy?'easy':'normal');open=!$('hideHands').checked;store('obd-view',flat?'flat':'upright');store('obd-hands',open?'open':'hidden');start(n)};
   document.querySelectorAll('input[name=back]').forEach(i=>i.onchange=()=>setBack(i.value));
   $('r2').onclick=()=>rules(setupScreen);
 }
@@ -430,7 +440,7 @@ function seatHTML(p,i,me){
 }
 
 /* ---------- what the current player may do ---------- */
-const canFlip=()=>G.phase==='flip'||(G.phase==='play'&&cur().hand.length<=5);
+const canFlip=()=>G.phase==='flip'||(G.phase==='play'&&cur().hand.length<=LIM());
 function whyNot(c,p){
   const g=p.g,r=c.r;
   if(c.j||r===11)return '';
@@ -460,7 +470,7 @@ function targets(d){
   }
   const c=p.hand[d.i];
   if(!c)return t;
-  if(G.phase==='discard'||(G.phase==='play'&&p.hand.length>5))t.push('[data-drop=discard]');
+  if(G.phase==='discard'||(G.phase==='play'&&(easy||p.hand.length>LIM())))t.push('[data-drop=discard]');
   if(G.phase!=='play'||G.plays<1)return t;
   if(p.g.meth){if((G.plays===2&&p.hand.length>=2)||p.g.pay)t.push('.seat.me .gene')}
   else if(placeKey(c,p))t.push('.seat.me .gene');
@@ -471,15 +481,15 @@ function targets(d){
 function markDrops(d){targets(d).forEach(q=>document.querySelectorAll(q==='.seat.me'?'.seat.me .hand':q).forEach(x=>x.classList.add('dropok')))}
 /* step name and the small hint for the centre */
 function turnUI(){
-  const p=cur(),n=p.hand.length,top=G.discard[G.discard.length-1];
+  const p=cur(),n=p.hand.length,L=LIM(),top=G.discard[G.discard.length-1];
   if(!G.revealed) return {ph:'Your turn',info:`Everyone else look away, then ${esc(p.name)} taps their hand to turn it face up.`};
-  const after=n>5?`When you are done, drag cards onto the discard pile until you hold 5.`:`When you are done, drag the top of the draw pile onto the signal spot.`;
+  const after=n>L?`When you are done, drag cards onto the discard pile until you hold ${L}.`:`${easy?'You can drag cards you do not want onto the discard pile. ':''}When you are done, drag the top of the draw pile onto the signal spot.`;
   let ph,info;
   if(G.phase==='draw'){ph='Draw a card';info=`Drag the draw pile${top?`, ${cname(top)} from the discard`:''}${G.sig?`, or the signal card ${cname(G.sig)}`:''} to your side.`}
-  else if(G.phase==='discard'){ph=`Discard ${n-5} more`;info='Drag a card onto the discard pile.'}
+  else if(G.phase==='discard'){ph=`Discard ${n-L} more`;info='Drag a card onto the discard pile.'}
   else if(G.phase==='flip'){ph='Flip the signal';info='Drag the top of the draw pile onto the signal spot.'}
   else{
-    ph=G.plays?`Play up to ${G.plays} card${G.plays===1?'':'s'}`:n>5?`Discard ${n-5}`:'Flip the signal';
+    ph=G.plays===Infinity?(n>L?`Play, then discard ${n-L}`:'Play any number of cards'):G.plays?`Play up to ${G.plays} card${G.plays===1?'':'s'}`:n>L?`Discard ${n-L}`:'Flip the signal';
     info=(p.g.meth?'Your gene is methylated: drag 2 cards onto it in one turn to remove the tag. ':G.plays?'Drag a card onto your gene to place it, or onto another gene to attack. ':'')+after;
   }
   if(sel!=null&&p.hand[sel]){
@@ -490,7 +500,7 @@ function turnUI(){
   return {ph,info};
 }
 function centerHTML(){
-  const head=`<div class="chead"><h1>Off by Default</h1><div class="cbtn"><button id="viewBtn" title="Switch between flat table and upright">View: ${flat?'Flat table':'Upright'}</button><button id="backBtn" title="Change the card back">Card back</button><button id="fsBtn">Full screen</button><button id="rulesBtn">Rules</button><button id="newBtn">New game</button></div></div>`;
+  const head=`<div class="chead"><h1>Off by Default${easy?' · Easy':''}</h1><div class="cbtn"><button id="viewBtn" title="Switch between flat table and upright">View: ${flat?'Flat table':'Upright'}</button><button id="backBtn" title="Change the card back">Card back</button><button id="fsBtn">Full screen</button><button id="rulesBtn">Rules</button><button id="newBtn">New game</button></div></div>`;
   if(!G) return `<div class="cc">${head}<div></div></div>`;
   const n=G.moments.length,last=G.moments[n-1],quiet=G.moments.filter(m=>!m.suit).length;
   const top=G.discard[G.discard.length-1],act=!G.over&&G.revealed;
@@ -525,7 +535,7 @@ function takeDeck(){const p=cur(),c=draw();if(c)p.hand.push(c);log(`${esc(p.name
 function takeSig(){const p=cur(),c=G.sig;if(!c)return;G.sig=null;p.hand.push(c);log(`${esc(p.name)} took the signal card ${cname(c)}.`);G.phase='play';render()}
 function takeDisc(){const p=cur(),c=G.discard.pop();if(!c)return;p.hand.push(c);log(`${esc(p.name)} took ${cname(c)} from the discard.`);G.phase='play';render()}
 function discardIdx(p,idx){log(`${esc(p.name)} discarded ${idx.map(i=>cname(p.hand[i])).join(' and ')}.`);[...idx].sort((a,b)=>b-a).forEach(i=>G.discard.push(p.hand.splice(i,1)[0]))}
-function discardOne(i){const p=cur();discardIdx(p,[i]);sel=null;G.phase=p.hand.length>5?'discard':'flip';render()}
+function discardOne(i){const p=cur();discardIdx(p,[i]);sel=null;if(!easy)G.phase=p.hand.length>LIM()?'discard':'flip';render()}
 function place(i,k){const p=cur(),c=p.hand[i];p.g[k]=c;p.hand.splice(i,1);G.plays--;sel=null;log(`${esc(p.name)} placed ${cname(c)} (${role(c).n}).`);render()}
 /* removing a methyl tag costs 2 cards and both plays */
 function payTag(i){
@@ -558,14 +568,14 @@ function perform(d,el){
 function explain(d,t){
   const p=cur();
   if(d.kind!=='hand'){
-    if(d.kind==='deck'&&G.phase==='play'&&!canFlip()&&t.closest('[data-drop=signal]'))toast('Discard down to 5 cards before you flip the signal.');
+    if(d.kind==='deck'&&G.phase==='play'&&!canFlip()&&t.closest('[data-drop=signal]'))toast(`Discard down to ${LIM()} cards before you flip the signal.`);
     return;
   }
   const c=p.hand[d.i];
   if(G.phase==='draw'){toast('Draw a card first.');return}
-  if(t.closest('[data-drop=discard]')){toast(G.phase==='flip'?'You already hold 5 cards. Flip the signal.':'You only discard when you hold more than 5 cards.');return}
+  if(t.closest('[data-drop=discard]')){toast(G.phase==='flip'?'You are done discarding. Flip the signal.':`You only discard when you hold more than ${LIM()} cards.`);return}
   if(t.closest('[data-drop=signal]')){toast('Only the top of the draw pile goes on the signal spot.');return}
-  if(G.phase!=='play'){toast(G.phase==='discard'?'Your plays are over. Discard down to 5 cards.':'Flip the signal to end your turn.');return}
+  if(G.phase!=='play'){toast(G.phase==='discard'?`Your plays are over. Discard down to ${LIM()} cards.`:'Flip the signal to end your turn.');return}
   if(t.closest('.seat.me .gene')){const w=whyNot(c,p)||(c.j||c.r===11?'That card is an attack. Drag it onto another gene.':'');if(w)toast(w);sel=d.i;render();return}
   if(t.closest('.seat:not(.me)')){
     if(G.plays<1)toast('You have no plays left this turn.');
@@ -619,6 +629,7 @@ function rules(back){
   <p><b>Your gene turns on only if all of these are true:</b> a Q (acetylation) has opened its chromatin; a 10 (TFIID) and an A (Pol II) sit on its promoter; an Activator A (2–5) and an Activator B (6–8) <i>of your suit</i> sit on its enhancer; it is not methylated; and the signal card flipped is your suit. A K (Mediator) loops the DNA and doubles your mRNA.</p>
   <p><b>Your turn:</b> draw 1 card (the draw pile, the top discard, or the last signal card), play up to 2 cards, discard down to 5, then flip the signal. 2–8 or a joker means Quiet. 9, 10, J, Q, K or A turns on that suit's pathway.</p>
   <p><b>Attacks:</b> J = HDAC (remove a gene's acetylation) or repressor (knock off an activator). Joker = methylate a gene; its owner spends both plays and 2 cards to remove it. 9 = insulator, which blocks the next attack on your gene.</p>
+  <p><b>Easy game:</b> chosen on the setup screen. You may play any number of cards each turn. You can hold up to 10 cards and may discard any you do not want. It uses two decks with no Jokers. Every card works the same.</p>
   <p><b>After a gene turns on,</b> its activators fall off. It has to be rebuilt before the next signal.</p>
   <p><b>How to move:</b> everything is done by dragging. Drag the draw pile, the top discard or the last signal card to your side to take it. Drag a card onto your gene to place it. Drag a J onto another gene's Q or activator, or a Joker onto another gene, to attack. Drag cards onto your own methylated gene to pay for removing the tag. Drag a card onto the discard pile to discard it. Drag the top of the draw pile onto the signal spot to flip the signal and end your turn. Tap a card to read what it does.</p>
   <p><b>Colours:</b> each part has one colour on its card and on its slot. Green is acetylation (open chromatin), blue is the general transcription factors, violet is RNA polymerase II, gold is Mediator, red is repression (HDAC or repressor), teal is the insulator, and grey is methylation. Activators carry their own pathway's colour.</p>
@@ -673,7 +684,8 @@ document.addEventListener('click',e=>{
   const card=t.closest('.seat.me .pc[data-i]');
   if(card){pick(+card.dataset.i);return}
   if(!G.revealed)return;
-  if(t.closest('#pDeck'))toast(G.phase==='draw'?'Drag the draw pile to your side to draw.':canFlip()?'Drag the top card onto the signal spot to flip it.':G.phase==='play'?'Discard down to 5 cards first.':'Drag a card onto the discard pile first.');
+  if(t.closest('#pDeck')&&!G.deck.length&&canFlip()){signal();return}
+  if(t.closest('#pDeck'))toast(G.phase==='draw'?'Drag the draw pile to your side to draw.':canFlip()?'Drag the top card onto the signal spot to flip it.':G.phase==='play'?`Discard down to ${LIM()} cards first.`:'Drag a card onto the discard pile first.');
   else if(t.closest('#pDisc,#pSig')&&G.phase==='draw')toast('Drag that card to your side to take it.');
 });
 document.addEventListener('keydown',e=>{

@@ -17,6 +17,8 @@ There are two views, chosen on the setup screen or with the **View** button in t
 
 Seats never move in either view, and turns go counter-clockwise. The seat of the player who has to act glows, and a glowing edge on the centre points at them.
 
+The setup screen offers a **Normal game** and an **Easy game**. In the easy game you may play any number of cards each turn, hold up to 10 cards, and discard any you do not want. It uses two decks with no Jokers so the draw pile does not run dry; every card works the same otherwise.
+
 Everyone's hand is face up by default. Tick **Hide hands** on the setup screen to keep hands private: each hand then stays face down until its player taps it on their turn, and Upright view shows a "pass the device" screen between turns.
 
 Every move is a drag, with no action buttons: drag the draw pile, the top discard or the last signal card to your side to take it, a card onto your gene to place it, a J onto another gene's Q or activator (or a Joker onto another gene) to attack, cards onto your own methylated gene to pay for removing the tag, a card onto the discard pile to discard it, and the top of the draw pile onto the signal spot to flip the signal and end your turn. Tapping a card shows what it does and highlights where it can go. The result of each flip appears as a glowing notice in the centre that fades by itself. The log and the signal name the exact card involved, such as Q♠ or J♦.
